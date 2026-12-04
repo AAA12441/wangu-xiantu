@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useS } from '../store';
-import { Portrait, Beast, Scene } from '../art';
+import { Portrait, Beast, Scene, hasAsset, assetUrl } from '../art';
+
+export const TRIB_KEY: Record<string, string> = { 普通雷劫: 'trib_thunder', 五行天劫: 'trib_five', 九重雷劫: 'trib_nine', 心魔劫: 'trib_heart', 混沌雷劫: 'trib_chaos', 古代强者虚影: 'trib_ancient', 少年大帝虚影: 'trib_emperor', 成道天劫: 'trib_dao', 仙道大劫: 'trib_immortal' };
 import { LOC_MAP, REALMS, ELEM_COLOR, BEATS } from '../data';
 import * as G from '../game';
 import { fmt, step, aiPick, usable, Act, Ev, Fighter } from '../combat';
@@ -24,7 +26,7 @@ export function BattleTab() {
       </div>)}
       <button className="btn dan" style={{ width: '100%' }} onClick={() => act(g => { G.advance(g, 1); g.fight = { e: { ...G.mkEnemy(g, g.p.realm + 2, true), mul: 1.5 }, ctx: 'ordeal', lethal: true }; })}>生死磨炼 <small className="mute">（耗1月，挑战越两阶的强敌，胜则根基+2）</small></button>
     </>}
-    <p className="small mute" style={{ marginTop: 12 }}>战斗提示：属性克制伤害×1.3；每高一个大境界伤害+18%；禁忌秘术消耗气血；异象每场一次；手动搭配护盾与身法可以弱胜强。</p>
+    <p className="small mute" style={{ marginTop: 12 }}>战斗提示：属性克制伤害×1.25；每高一个大境界伤害+18%；禁忌秘术消耗气血；异象每场一次；手动搭配护盾与身法可以弱胜强。</p>
   </div>;
 }
 
@@ -89,8 +91,8 @@ export function Tribulation() {
   const cv = useRef<HTMLCanvasElement>(null), bolts = useRef<{ pts: number[][]; life: number; c: string }[]>([]);
   useEffect(() => {
     const c = cv.current; if (!c) return; const x = c.getContext('2d')!; let raf = 0, t = 0;
-    const draw = () => { const W = c.width = c.clientWidth, H = c.height = c.clientHeight; t++; const gr = x.createRadialGradient(W / 2, H * 0.2, 10, W / 2, H * 0.2, H); gr.addColorStop(0, plan.kind.includes('心魔') ? '#3a1030' : plan.kind.includes('混沌') ? '#2a2a3a' : '#2a1f55'); gr.addColorStop(1, '#030407'); x.fillStyle = gr; x.fillRect(0, 0, W, H);
-      for (let k = 0; k < 9; k++) { x.beginPath(); x.fillStyle = `rgba(${20 + k * 4},${18 + k * 3},${40 + k * 6},0.55)`; x.ellipse(W * (0.1 + k * 0.11) + Math.sin(t / 60 + k) * 14, H * (0.1 + (k % 3) * 0.05), W * 0.22, H * 0.07, 0, 0, 7); x.fill(); }
+    const draw = () => { const W = c.width = c.clientWidth, H = c.height = c.clientHeight; t++; if (hasAsset(TRIB_KEY[plan.kind])) x.clearRect(0, 0, W, H); else { const gr = x.createRadialGradient(W / 2, H * 0.2, 10, W / 2, H * 0.2, H); gr.addColorStop(0, plan.kind.includes('心魔') ? '#3a1030' : plan.kind.includes('混沌') ? '#2a2a3a' : '#2a1f55'); gr.addColorStop(1, '#030407'); x.fillStyle = gr; x.fillRect(0, 0, W, H);
+      for (let k = 0; k < 9; k++) { x.beginPath(); x.fillStyle = `rgba(${20 + k * 4},${18 + k * 3},${40 + k * 6},0.55)`; x.ellipse(W * (0.1 + k * 0.11) + Math.sin(t / 60 + k) * 14, H * (0.1 + (k % 3) * 0.05), W * 0.22, H * 0.07, 0, 0, 7); x.fill(); } }
       bolts.current = bolts.current.filter(b => b.life-- > 0); for (const b of bolts.current) { x.strokeStyle = b.c; x.lineWidth = 1 + b.life / 4; x.shadowColor = b.c; x.shadowBlur = 18; x.beginPath(); b.pts.forEach((q, n) => n ? x.lineTo(q[0] * W, q[1] * H) : x.moveTo(q[0] * W, q[1] * H)); x.stroke(); x.shadowBlur = 0; }
       raf = requestAnimationFrame(draw); };
     draw(); return () => cancelAnimationFrame(raf);
@@ -104,7 +106,7 @@ export function Tribulation() {
   };
   const start = () => { setPhase('run'); if (plan.array) { addItem(p, 'a_array', -1); bolt(plan.waves[0].type); setMsg('护劫阵盘光华大放，替你挡下了第一道天劫！'); setTimeout(() => { setMsg(''); setI(1); }, 1300); } };
   const total = plan.waves.reduce((a, b) => a + b.dmg, 0);
-  return <div className="full">
+  return <div className="full" style={hasAsset(TRIB_KEY[plan.kind]) ? { background: `#040608 url(${assetUrl(TRIB_KEY[plan.kind])}) center/cover` } : undefined}>
     <canvas className="trib" ref={cv} />
     {fx > 0 && g.set.flash && <div className="flash" key={fx} />}
     <div className={'grow col' + (fx && g.set.shake ? ' shake' : '')} key={'s' + fx} style={{ position: 'relative', padding: 'calc(env(safe-area-inset-top) + 16px) 16px 16px', justifyContent: 'space-between' }}>

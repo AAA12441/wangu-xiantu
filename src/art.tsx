@@ -2,12 +2,22 @@
 import React from 'react';
 import { seeded } from './combat';
 import { PHYS_MAP, ELEM_COLOR, GRADE_COLOR } from './data';
+import gen from './assets.gen.json';
+
+// 外部图片素材：assets-src/ 中放入对应文件名即可替换程序绘制（见 docs/ASSET_SPEC.md）
+const KEYS: string[] = (gen as any).keys || [];
+export const hasAsset = (k: string) => KEYS.includes(k);
+export const assetUrl = (k: string) => `${import.meta.env.BASE_URL}assets/${k}.webp`;
+export const pickAsset = (...ks: (string | false | undefined)[]) => { for (const k of ks) if (k && hasAsset(k)) return assetUrl(k); return ''; };
+const POOL = { m: KEYS.filter(k => k.startsWith('portrait_m_')), f: KEYS.filter(k => k.startsWith('portrait_f_')) };
 
 const SKIN = ['#f3d9c4', '#ecc9ae', '#e2b999', '#f7e3d3'];
 const HAIR = ['#14161c', '#1d2333', '#2b1d1a', '#d9dde3', '#3a2f4a', '#0f2a2c'];
 
 export function Portrait({ seed, phys = 'fan', sex = 0, size = 96, ring = true }: { seed: number; phys?: string; sex?: number; size?: number; ring?: boolean }) {
   const r = seeded(seed), ph = PHYS_MAP[phys] || PHYS_MAP.fan, ec = ELEM_COLOR[ph.elem], skin = SKIN[Math.floor(r() * 4)], hair = HAIR[Math.floor(r() * 6)];
+  const pool = sex ? POOL.f : POOL.m;
+  if (pool.length) return <span className="portrait" style={{ display: 'inline-block', width: size, height: size * 1.2, background: ring ? `#0d1417 radial-gradient(circle at 50% 40%, ${ec}55, transparent 70%)` : undefined, border: ring ? '1px solid rgba(201,169,97,.55)' : undefined, boxSizing: 'border-box', overflow: 'hidden', verticalAlign: 'top' }}><img src={assetUrl(pool[seed % pool.length])} alt="" loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} /></span>;
   const style = Math.floor(r() * 3), robe = ['#1f3b3d', '#2a2440', '#3b2a22', '#22303f', '#3a3a35', '#40242b'][Math.floor(r() * 6)], eye = r() > 0.5, id = 'p' + seed + phys;
   return (
     <svg width={size} height={size * 1.2} viewBox="0 0 100 120" className="portrait">
@@ -44,6 +54,8 @@ const BEAST_PATH: Record<string, string> = {
 };
 export function Beast({ kind, elem = '无', size = 110, boss = false }: { kind: string; elem?: string; size?: number; boss?: boolean }) {
   const c = ELEM_COLOR[elem] || '#cfd8d3', id = 'b' + kind + elem + (boss ? 1 : 0);
+  const img = pickAsset(boss && 'boss_' + kind, 'beast_' + kind);
+  if (img) return <img className="beast" src={img} alt="" width={size} height={size} style={{ objectFit: 'contain', filter: `drop-shadow(0 0 ${boss ? 14 : 8}px ${boss ? '#ff4433' : c})` }} />;
   return (
     <svg width={size} height={size} viewBox="0 0 120 120" className="beast">
       <defs><radialGradient id={id} cx="50%" cy="45%" r="55%"><stop offset="0" stopColor={c} stopOpacity="0.55" /><stop offset="0.7" stopColor={c} stopOpacity="0.08" /><stop offset="1" stopColor={c} stopOpacity="0" /></radialGradient>
@@ -87,11 +99,11 @@ const GLYPH: Record<string, React.ReactNode> = {
   forbid: <path d="M22 4 C26 14 36 16 32 28 C30 36 14 36 12 28 C10 22 14 20 16 14 C18 18 20 18 22 4Z" fill="currentColor" opacity="0.85" />,
   array: <path d="M22 4 L26.5 16 H39 L29 24 L33 37 L22 29 L11 37 L15 24 L5 16 H17.5Z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />,
 };
-export function Icon({ k, g = 0, size = 44, lv }: { k: string; g?: number; size?: number; lv?: number }) {
-  const c = GRADE_COLOR[Math.min(6, g)];
+export function Icon({ k, g = 0, size = 44, lv, id }: { k: string; g?: number; size?: number; lv?: number; id?: string }) {
+  const c = GRADE_COLOR[Math.min(6, g)], img = pickAsset(id && 'item_' + id, 'icon_' + k);
   return (
     <span className={'icon' + (g >= 4 ? ' rare' : '')} style={{ width: size, height: size, color: c, borderColor: c, ['--gc' as any]: c }}>
-      <svg viewBox="0 0 44 44" width={size - 6} height={size - 6}>{GLYPH[k] || GLYPH.core}</svg>
+      {img ? <img src={img} alt="" loading="lazy" style={{ width: size - 4, height: size - 4, objectFit: 'cover' }} /> : <svg viewBox="0 0 44 44" width={size - 6} height={size - 6}>{GLYPH[k] || GLYPH.core}</svg>}
       {lv ? <i>+{lv}</i> : null}
     </span>
   );
@@ -104,7 +116,8 @@ const SKY: Record<string, [string, string, string]> = {
 export function Scene({ type, tier = 0, seed = 1, children }: { type: string; tier?: number; seed?: number; children?: React.ReactNode }) {
   const [c0, c1, sun] = tier >= 3 ? ['#0a0612', '#2a1846', '#fff1b8'] : tier === 2 ? SKY.star : SKY[type] || SKY.mount; const r = seeded(seed * 97 + type.length);
   const ridge = (y: number, amp: number, n: number) => { let d = `M0 260 L0 ${y}`; for (let i = 0; i <= n; i++) d += ` L${(400 / n) * i} ${y - r() * amp - (i % 2 ? amp * 0.4 : 0)}`; return d + ' L400 260Z'; };
-  const id = 's' + type + tier;
+  const id = 's' + type + tier, img = pickAsset(`scene_${type}_t${tier}`, tier >= 2 && 'scene_t' + tier, 'scene_' + type);
+  if (img) return <div className="scene" style={{ background: `#070b0d url(${img}) center/cover` }}><div className="motes">{Array.from({ length: 14 }).map((_, i) => <b key={i} style={{ left: `${(i * 37) % 100}%`, animationDelay: `${-i * 0.9}s`, animationDuration: `${6 + (i % 5)}s`, background: sun }} />)}</div>{children}</div>;
   return (
     <div className="scene">
       <svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice">
@@ -139,7 +152,7 @@ export function Scene({ type, tier = 0, seed = 1, children }: { type: string; ti
 export function Cover() {
   return (
     <div className="cover">
-      <Scene type="sect" tier={0} seed={7} />
+      {hasAsset('cover') ? <div className="scene" style={{ background: `url(${assetUrl('cover')}) center 30%/cover` }} /> : <Scene type="sect" tier={0} seed={7} />}
       <div className="cover-title"><small>东方玄幻 · 修仙人生</small><h1>万古仙途</h1><em>凡尘一念起，万古仙路开</em></div>
     </div>
   );

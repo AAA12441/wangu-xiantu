@@ -47,8 +47,8 @@ function strike(B: Battle, who: 'a' | 'b', sk: Skill, evs: Ev[]) {
   const atkv = att.atk * Math.max(0.2, 1 + sum(att, 'atk')), defv = def.def * Math.max(0.2, 1 + sum(def, 'def'));
   let raw = soulAtk ? att.soul * sk.pow * 1.1 - def.soul * 0.35 : atkv * sk.pow - defv * 0.5;
   raw = Math.max(raw, (soulAtk ? att.soul : atkv) * sk.pow * 0.08);
-  if (BEATS[sk.elem] === def.elem) raw *= 1.3;
-  else if (BEATS[def.elem] === sk.elem && att.sp !== 'chaos') raw *= 0.8;
+  if (BEATS[sk.elem] === def.elem) raw *= 1.25;
+  else if (BEATS[def.elem] === sk.elem && att.sp !== 'chaos') raw *= 0.85;
   raw *= clamp(1 + 0.18 * (att.gi - def.gi), 0.35, 2.2); // 境界压制
   const crit = chance(att.crit); if (crit) raw *= 1.8;
   if (def.guard) raw *= 0.45;

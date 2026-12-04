@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useS } from '../store';
-import { Portrait, Scene, Glyph } from '../art';
+import { Portrait, Scene, Glyph, hasAsset, assetUrl } from '../art';
 import { REALMS, LOC_MAP, ERAS, GROUP_FEAT, ZANG, PATHS, TIERS } from '../data';
 import * as G from '../game';
 import { fmt } from '../combat';
@@ -112,7 +112,7 @@ function ChoiceModal() {
 }
 function DeathScreen() {
   const g = useS(s => s.g)!; const { go, setGame } = useS.getState(); const p = g.p, hard = p.mode === 'hard';
-  return <div className="bt" style={{ background: 'radial-gradient(circle,#2a1416,#040608 70%)' }}>
+  return <div className="bt" style={{ background: hasAsset('bg_death') ? `linear-gradient(rgba(4,6,8,.55),rgba(4,6,8,.8)),url(${assetUrl('bg_death')}) center/cover` : 'radial-gradient(circle,#2a1416,#040608 70%)' }}>
     <h1 style={{ textShadow: '0 0 30px #b3261e' }}>道 消</h1>
     <p className="serif" style={{ maxWidth: 300, lineHeight: 1.9 }}>{p.name}，{G.realmOf(p).name}，{g.dead}。<br />享年{Math.floor(p.age)}岁，历{p.wins}战，经{p.evtSeen.length}种奇遇。</p>
     <p className="small mute" style={{ maxWidth: 300 }}>{hard ? '硬核模式：此身已逝，唯成就与图鉴随真灵转世。' : '真灵不灭，可携部分道韵、功法记忆、成就与因果转世重修。'}</p>
@@ -165,7 +165,7 @@ export function GameScreen() {
       <MoreModals />
       {g.evt && modal !== 'trib' && (!battle || g.evt.result) && <EventModal />}
       {g.choice && modal !== 'bt' && <ChoiceModal />}
-      {modal === 'bt' && <div className="bt" onClick={() => open(null)}><div className="rays" /><div className="small gold" style={{ letterSpacing: 6 }}>{md.major ? '大境界突破' : '境界突破'}</div><h1>{md.name}</h1><p className="serif" style={{ maxWidth: 280, lineHeight: 1.8 }}>{md.sub}</p><p className="small mute">点击任意处继续</p></div>}
+      {modal === 'bt' && <div className="bt" style={hasAsset('bg_break') ? { background: `linear-gradient(rgba(4,6,8,.35),rgba(4,6,8,.7)),url(${assetUrl('bg_break')}) center/cover` } : undefined} onClick={() => open(null)}><div className="rays" /><div className="small gold" style={{ letterSpacing: 6 }}>{md.major ? '大境界突破' : '境界突破'}</div><h1>{md.name}</h1><p className="serif" style={{ maxWidth: 280, lineHeight: 1.8 }}>{md.sub}</p><p className="small mute">点击任意处继续</p></div>}
       {g.dead && <DeathScreen />}
       <span style={{ display: 'none' }}>{MODE_NAME[g.p.mode]}{TIERS.length}</span>
     </>

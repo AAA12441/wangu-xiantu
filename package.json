@@ -1,11 +1,12 @@
 {
   "name": "wangu-xiantu",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "assets": "node scripts/assets.mjs",
+    "build": "node scripts/assets.mjs && tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
     "icons": "node scripts/icons.mjs"

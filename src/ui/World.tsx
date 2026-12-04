@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { useS } from '../store';
-import { Icon } from '../art';
+import { Icon, hasAsset, assetUrl } from '../art';
 import { LOCS, LOC_MAP, TIERS, TYPE_NAME, ITEM_MAP, REALMS, GRADES, ELEM_COLOR } from '../data';
 import * as G from '../game';
 import { fmt, seeded } from '../combat';
@@ -26,7 +26,7 @@ export function WorldTab() {
             <mask id="fog"><rect width="100" height="130" fill="#fff" />{locs.filter(l => obs || p.seen.includes(l.id)).map(l => <circle key={l.id} cx={l.x} cy={l.y} r="17" fill="#000" />)}</mask>
             <filter id="blur"><feGaussianBlur stdDeviation="3" /></filter></defs>
           <rect width="100" height="130" fill="url(#mbg)" />
-          {tier < 2 ? <>
+          {hasAsset('map_' + tier) ? <image href={assetUrl('map_' + tier)} width="100" height="130" preserveAspectRatio="xMidYMid slice" /> : tier < 2 ? <>
             {deco.blobs.map(([x, y, r], i) => <circle key={i} cx={x} cy={y} r={r} fill={c2} opacity="0.35" filter="url(#blur)" />)}
             <path d="M-2 20 C30 40 20 70 50 78 C80 86 70 110 104 124" fill="none" stroke="#5fb4e6" strokeOpacity="0.45" strokeWidth="1.6" />
             {deco.mts.map(([x, y, h], i) => <path key={i} d={`M${x - h} ${y} L${x} ${y - h * 1.6} L${x + h} ${y}`} fill="none" stroke="#e9e4d4" strokeOpacity="0.16" strokeWidth="0.4" />)}
@@ -77,13 +77,14 @@ export function ShopModal() {
   return <Modal title={LOC_MAP[p.loc].shop === 'black' ? '鬼墟黑市' : LOC_MAP[p.loc].n + '坊市'} onClose={() => open(null)} wide>
     <div className="row"><div className="tabs grow"><button className={tab === 'buy' ? 'on' : ''} onClick={() => setTab('buy')}>购买</button><button className={tab === 'sell' ? 'on' : ''} onClick={() => setTab('sell')}>出售</button></div><span className="small">灵石 <b className="gold">{fmt(p.ling)}</b></span></div>
     <p className="small mute" style={{ margin: '4px 0' }}>价格随供需、战争与时代波动；高阶物品每年库存有限。</p>
-    {tab === 'buy' ? goods.map(id => { const it = ITEM_MAP[id], pr = G.priceOf(g, id), st = G.stockOf(g, id); return <div className="line" key={id}><Icon k={it.icon} g={it.g} size={38} /><div className="grow"><div>{it.n} {trend(id)} {st < 50 && <span className="small mute">余{st}</span>}</div><div className="small mute">{it.d}</div></div><button className="btn sm" disabled={p.ling < pr || st < 1} onClick={() => { sfx('gain'); act(g => G.buy(g, id)); }}>{fmt(pr)}</button></div>; })
-      : Object.keys(p.inv).length ? Object.keys(p.inv).map(id => { const it = ITEM_MAP[id]; if (!it) return null; return <div className="line" key={id}><Icon k={it.icon} g={it.g} size={38} /><div className="grow"><div>{it.n} ×{fmt(p.inv[id])} {trend(id)}</div><div className="small mute">单价 {fmt(G.sellPrice(g, id))}</div></div><button className="btn sm" onClick={() => act(g => G.sell(g, id))}>卖1</button>{p.inv[id] >= 10 && <button className="btn sm" onClick={() => act(g => G.sell(g, id, 10))}>卖10</button>}</div>; }) : <div className="empty">行囊空空，无物可售。</div>}
+    {tab === 'buy' ? goods.map(id => { const it = ITEM_MAP[id], pr = G.priceOf(g, id), st = G.stockOf(g, id); return <div className="line" key={id}><Icon id={it.id} k={it.icon} g={it.g} size={38} /><div className="grow"><div>{it.n} {trend(id)} {st < 50 && <span className="small mute">余{st}</span>}</div><div className="small mute">{it.d}</div></div><button className="btn sm" disabled={p.ling < pr || st < 1} onClick={() => { sfx('gain'); act(g => G.buy(g, id)); }}>{fmt(pr)}</button></div>; })
+      : Object.keys(p.inv).length ? Object.keys(p.inv).map(id => { const it = ITEM_MAP[id]; if (!it) return null; return <div className="line" key={id}><Icon id={it.id} k={it.icon} g={it.g} size={38} /><div className="grow"><div>{it.n} ×{fmt(p.inv[id])} {trend(id)}</div><div className="small mute">单价 {fmt(G.sellPrice(g, id))}</div></div><button className="btn sm" onClick={() => act(g => G.sell(g, id))}>卖1</button>{p.inv[id] >= 10 && <button className="btn sm" onClick={() => act(g => G.sell(g, id, 10))}>卖10</button>}</div>; }) : <div className="empty">行囊空空，无物可售。</div>}
   </Modal>;
 }
 
 function StoneArt({ seed, g: gr, glow }: { seed: number; g: number; glow?: string }) {
   const r = seeded(seed), pts = Array.from({ length: 9 }, (_, i) => { const a = i / 9 * Math.PI * 2, d = 30 + r() * 14; return `${50 + Math.cos(a) * d},${52 + Math.sin(a) * d * 0.85}`; }).join(' '); const col = ['#6b6a66', '#5d7a70', '#5b5f86', '#8a6f4a'][gr];
+  if (hasAsset('stone_' + gr)) return <div style={{ position: 'relative', width: '100%' }}>{glow && <div className="twinkle" style={{ position: 'absolute', inset: 0, borderRadius: '50%', background: glow, opacity: 0.35, filter: 'blur(8px)' }} />}<img src={assetUrl('stone_' + gr)} alt="" style={{ position: 'relative', width: '100%', display: 'block', transform: `rotate(${seed % 40 - 20}deg) scaleX(${seed % 2 ? -1 : 1})` }} /></div>;
   return <svg viewBox="0 0 100 100" width="100%"><defs><radialGradient id={'st' + seed} cx="40%" cy="35%"><stop offset="0" stopColor={col} /><stop offset="1" stopColor="#15191a" /></radialGradient></defs>
     {glow && <circle cx="50" cy="52" r="46" fill={glow} opacity="0.35" className="twinkle" />}
     <polygon points={pts} fill={`url(#st${seed})`} stroke="#000" strokeWidth="1.5" />

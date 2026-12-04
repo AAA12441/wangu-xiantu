@@ -43,4 +43,4 @@ python3 tests/e2e.py http://localhost:4173/ ./shots   # 浏览器端到端测试
 - [TASKS.md](TASKS.md) 进度与后续计划
 - [CHANGELOG.md](CHANGELOG.md)
 - [ASSET_LICENSES.md](ASSET_LICENSES.md) 素材来源与授权
-- [docs/ART_PROMPTS.md](docs/ART_PROMPTS.md) 后续 AI 绘图提示词清单
+- [docs/ASSET_SPEC.md](docs/ASSET_SPEC.md) 图片素材生成规格与导入方法（把图片放进 `assets-src/` 即可替换程序绘制）

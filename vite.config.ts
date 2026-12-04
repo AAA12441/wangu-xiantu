@@ -8,7 +8,7 @@ export default defineConfig({
     registerType: 'autoUpdate', includeAssets: ['icon.svg', 'apple-touch-icon.png'],
     manifest: { name: '万古仙途', short_name: '万古仙途', description: '原创东方玄幻修仙RPG', lang: 'zh-CN', start_url: './', scope: './', display: 'standalone', orientation: 'portrait', background_color: '#0b1114', theme_color: '#0b1114',
       icons: [{ src: 'icon-192.png', sizes: '192x192', type: 'image/png' }, { src: 'icon-512.png', sizes: '512x512', type: 'image/png' }, { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }] },
-    workbox: { globPatterns: ['**/*.{js,css,html,svg,png,webmanifest}'] },
+    workbox: { globPatterns: ['**/*.{js,css,html,svg,png,webp,webmanifest}'], maximumFileSizeToCacheInBytes: 4e6, globIgnores: ['**/node_modules/**'] },
   })],
   test: { environment: 'node' },
 } as any);

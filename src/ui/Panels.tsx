@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useS } from '../store';
-import { Icon, Portrait, Beast } from '../art';
+import { Icon, Portrait, Beast, hasAsset, assetUrl } from '../art';
 import { ITEM_MAP, ITEMS, ARTS, ART_MAP, ART_TYPE_NAME, GRADES, GRADE_COLOR, REALMS, PHYS, PHYS_MAP, RECIPES, LOC_MAP, PATH_MAP, ELEM_COLOR, BEASTS, ERAS, ZANG } from '../data';
 import * as G from '../game';
 import { fmt } from '../combat';
@@ -18,20 +18,20 @@ export function BagTab() {
   return <div className="pad">
     <div className="sec">装备</div>
     <div className="col">{SLOT.map(([sl, n]) => { const id = p.eq[sl], it = id ? ITEM_MAP[id] : null, lv = id ? p.eqLv[id] || 0 : 0; return <div className="panel row" key={sl}>
-      {it ? <Icon k={it.icon} g={it.g} lv={lv} /> : <span className="icon" style={{ width: 44, height: 44, borderColor: '#2b3a3e', borderStyle: 'dashed' }} />}
+      {it ? <Icon id={it.id} k={it.icon} g={it.g} lv={lv} /> : <span className="icon" style={{ width: 44, height: 44, borderColor: '#2b3a3e', borderStyle: 'dashed' }} />}
       <div className="grow"><div className="small mute">{n}</div>{it ? <><div style={{ color: GRADE_COLOR[it.g] }}>{it.n}{sl === 'treasure' && lv >= 6 ? ' · 器灵' : ''}{sl === 'treasure' && lv >= 10 && p.realm >= 37 ? ' · 帝兵' : ''}{p.rune[id!] ? ` 纹${p.rune[id!]}` : ''}</div><div className="small mute">{Object.entries(it.st || {}).map(([k, v]) => `${({ atk: '攻', def: '防', hp: '血', mp: '神力', soul: '魂', spd: '速', crit: '暴', cult: '修炼' } as any)[k]}+${Math.round(v * (1 + 0.1 * lv) * (1 + 0.05 * (p.rune[id!] || 0)) * 100)}%`).join(' ')}{it.skill ? ` · ${it.skill.n}` : ''}</div></> : <div className="mute">未装备</div>}</div>
       {it && <><button className="btn sm" onClick={() => { sfx('hit'); act(g => G.enhance(g, id!)); }}>祭炼</button><button className="btn sm" onClick={() => act(g => G.engrave(g, id!))}>铭纹</button><button className="btn sm" onClick={() => act(g => { G.unequip(g, sl); })}>卸</button></>}
     </div>; })}</div>
     <div className="sec">行囊</div>
     <div className="row"><div className="tabs grow">{[['all', '全部'], ['pill', '丹药'], ['mat', '材料'], ['equip', '装备'], ['misc', '杂物']].map(([k, n]) => <button key={k} className={f === k ? 'on' : ''} onClick={() => setF(k)}>{n}</button>)}</div><button className="btn sm" onClick={() => open('craft')}>炼丹</button></div>
-    {ids.length ? ids.map(id => { const it = ITEM_MAP[id]; const usable = it.t === 'pill' || it.t === 'equip' || id === 'yuan' || id === 'shenyuan' || id === 'm_scroll'; return <div className="line" key={id}><Icon k={it.icon} g={it.g} size={40} lv={p.eqLv[id]} /><div className="grow"><div style={{ color: GRADE_COLOR[it.g] }}>{it.n} <span className="mute">×{fmt(p.inv[id])}</span></div><div className="small mute">{it.d}</div></div>{usable && <button className="btn sm" onClick={() => { sfx('heal'); act(g => G.useItem(g, id)); }}>{it.t === 'equip' ? (Object.values(p.eq).includes(id) ? '已装' : '装备') : id === 'm_scroll' ? '补全' : id === 'yuan' || id === 'shenyuan' ? '吸收' : '服用'}</button>}</div>; }) : <div className="empty">行囊空空。去坊市采买，或外出历练探索。</div>}
+    {ids.length ? ids.map(id => { const it = ITEM_MAP[id]; const usable = it.t === 'pill' || it.t === 'equip' || id === 'yuan' || id === 'shenyuan' || id === 'm_scroll'; return <div className="line" key={id}><Icon id={it.id} k={it.icon} g={it.g} size={40} lv={p.eqLv[id]} /><div className="grow"><div style={{ color: GRADE_COLOR[it.g] }}>{it.n} <span className="mute">×{fmt(p.inv[id])}</span></div><div className="small mute">{it.d}</div></div>{usable && <button className="btn sm" onClick={() => { sfx('heal'); act(g => G.useItem(g, id)); }}>{it.t === 'equip' ? (Object.values(p.eq).includes(id) ? '已装' : '装备') : id === 'm_scroll' ? '补全' : id === 'yuan' || id === 'shenyuan' ? '吸收' : '服用'}</button>}</div>; }) : <div className="empty">行囊空空。去坊市采买，或外出历练探索。</div>}
   </div>;
 }
 
 function Craft() {
   const g = useS(s => s.g)!; useS(s => s.v); const { act, open } = useS.getState(); const p = g.p;
   return <Modal title="炼丹" onClose={() => open(null)} wide><p className="small mute">成功率取决于神魂、悟性与炼丹熟练（{p.flags.alch || 0}）。每炉耗时1月。持有：灵药{p.inv.m_herb || 0} 妖丹{p.inv.m_core || 0} 药王{p.inv.m_herb2 || 0}</p>
-    {RECIPES.map(([id, h, c, h2], i) => { const it = ITEM_MAP[id]; const ok = (p.inv.m_herb || 0) >= h && (p.inv.m_core || 0) >= c && (p.inv.m_herb2 || 0) >= h2; return <div className="line" key={id}><Icon k="pill" g={it.g} size={38} /><div className="grow"><div>{it.n}</div><div className="small mute">灵药×{h}{c ? ` 妖丹×${c}` : ''}{h2 ? ` 药王×${h2}` : ''}</div></div><button className="btn sm" disabled={!ok} onClick={() => { sfx('skill'); act(g => G.craft(g, i)); }}>开炉</button></div>; })}
+    {RECIPES.map(([id, h, c, h2], i) => { const it = ITEM_MAP[id]; const ok = (p.inv.m_herb || 0) >= h && (p.inv.m_core || 0) >= c && (p.inv.m_herb2 || 0) >= h2; return <div className="line" key={id}><Icon id={it.id} k="pill" g={it.g} size={38} /><div className="grow"><div>{it.n}</div><div className="small mute">灵药×{h}{c ? ` 妖丹×${c}` : ''}{h2 ? ` 药王×${h2}` : ''}</div></div><button className="btn sm" disabled={!ok} onClick={() => { sfx('skill'); act(g => G.craft(g, i)); }}>开炉</button></div>; })}
   </Modal>;
 }
 
@@ -39,7 +39,7 @@ export function SectTab() {
   const g = useS(s => s.g)!; useS(s => s.v); const { act } = useS.getState(); const p = g.p; const [nm, setNm] = useState(''); const [tab, setTab] = useState('task');
   if (p.sect < 0 || !g.w.sects[p.sect]) return <div className="pad">
     <div className="sec">天下势力</div>
-    {g.w.sects.filter(s => s.alive).sort((a, b) => b.power - a.power).map(s => <div className="line" key={s.id}><span className="icon" style={{ width: 40, height: 40, color: ELEM_COLOR[s.elem], borderColor: ELEM_COLOR[s.elem], fontFamily: 'serif' }}>{s.n[0]}</span><div className="grow"><div>{s.n} <span className="chip mute">{s.kind}</span></div><div className="small mute">{LOC_MAP[s.loc].n} · 门人{s.mem} · 势力{fmt(s.power)} · 府库{fmt(s.wealth)}</div></div>{p.loc === s.loc ? <button className="btn sm pri" onClick={() => act(g => G.joinSect(g, s.id))}>拜入</button> : <span className="small mute">需亲至</span>}</div>)}
+    {g.w.sects.filter(s => s.alive).sort((a, b) => b.power - a.power).map(s => <div className="line" key={s.id}><span className="icon" style={{ width: 40, height: 40, color: ELEM_COLOR[s.elem], borderColor: ELEM_COLOR[s.elem], fontFamily: 'serif' }}>{hasAsset('sect_' + s.id) ? <img src={assetUrl('sect_' + s.id)} alt="" style={{ width: 36, height: 36 }} /> : s.n[0]}</span><div className="grow"><div>{s.n} <span className="chip mute">{s.kind}</span></div><div className="small mute">{LOC_MAP[s.loc].n} · 门人{s.mem} · 势力{fmt(s.power)} · 府库{fmt(s.wealth)}</div></div>{p.loc === s.loc ? <button className="btn sm pri" onClick={() => act(g => G.joinSect(g, s.id))}>拜入</button> : <span className="small mute">需亲至</span>}</div>)}
     <div className="sec">开宗立派</div>
     <div className="panel col"><div className="small mute">需化龙境以上、灵石5万，宗门将建于当前所在地。</div><div className="row"><input placeholder="宗门名" maxLength={8} value={nm} onChange={e => setNm(e.target.value)} /><button className="btn" style={{ flex: 'none' }} onClick={() => act(g => G.foundSect(g, nm.trim()))}>创立</button></div></div>
   </div>;
@@ -150,7 +150,7 @@ function Codex() {
     <div className="tabs">{[['phys', `体质 ${PHYS.length}`], ['art', `功法 ${ARTS.length}`], ['item', `物品 ${ITEMS.length}`], ['mob', '妖兽']].map(([k, n]) => <button key={k} className={f === k ? 'on' : ''} onClick={() => setF(k)}>{n}</button>)}</div>
     {f === 'phys' && PHYS.map(p => <div className="line" key={p.id}><span className="icon" style={{ width: 36, height: 36, color: ELEM_COLOR[p.elem], borderColor: GRADE_COLOR[p.r] }}>{p.n[0]}</span><div className="grow"><div style={{ color: GRADE_COLOR[p.r] }}>{p.n} <span className="small mute">异象「{p.vision}」 消耗×{p.cost}</span></div><div className="small good">{p.pro}</div><div className="small bad">{p.con}</div></div></div>)}
     {f === 'art' && ARTS.map(a => { const k = c.includes(a.id); return <div className="line" key={a.id} style={{ opacity: k ? 1 : 0.45 }}><Icon k={a.type} g={a.g} size={36} /><div className="grow"><div style={{ color: GRADE_COLOR[a.g] }}>{k ? a.n : '？？？'} <span className="small mute">{GRADES[a.g]} · {ART_TYPE_NAME[a.type]}</span></div><div className="small mute">{k ? a.d : '尚未得见'}</div></div></div>; })}
-    {f === 'item' && ITEMS.map(a => { const k = c.includes(a.id); return <div className="line" key={a.id} style={{ opacity: k ? 1 : 0.45 }}><Icon k={a.icon} g={a.g} size={36} /><div className="grow"><div style={{ color: GRADE_COLOR[a.g] }}>{k ? a.n : '？？？'}</div><div className="small mute">{k ? a.d : '尚未得见'}</div></div></div>; })}
+    {f === 'item' && ITEMS.map(a => { const k = c.includes(a.id); return <div className="line" key={a.id} style={{ opacity: k ? 1 : 0.45 }}><Icon id={a.id} k={a.icon} g={a.g} size={36} /><div className="grow"><div style={{ color: GRADE_COLOR[a.g] }}>{k ? a.n : '？？？'}</div><div className="small mute">{k ? a.d : '尚未得见'}</div></div></div>; })}
     {f === 'mob' && <div className="grid3">{BEASTS.map(([k, n]) => <div className="panel center" key={k} style={{ opacity: c.includes('mob_' + k) ? 1 : 0.35 }}><Beast kind={k} elem={['金', '木', '水', '火', '土', '雷', '空', '冥'][BEASTS.findIndex(b => b[0] === k)]} size={72} /><div className="small">{c.includes('mob_' + k) ? n + '类' : '？？？'}</div></div>)}</div>}
   </Modal>;
 }

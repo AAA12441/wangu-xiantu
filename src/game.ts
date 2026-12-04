@@ -404,7 +404,7 @@ function genSkills(realm: number, elem: string, base: number): Skill[] {
 export function enemyFighter(g: Game, e: EnemySpec): Fighter {
   if (e.npc !== undefined) { const n = g.w.npcs.find(x => x.id === e.npc)!; return npcFighter(n); }
   const r = REALMS[e.realm], base = r.pow * 10 * (e.mul || 1) * (g.p.mode === 'hard' ? 1.15 : g.p.mode === 'casual' ? 0.85 : 1);
-  return { n: e.n, hp: Math.round(base * 15), hpMax: Math.round(base * 15), mp: base * 6, mpMax: base * 6, atk: base * 1.45, def: base * 0.75, soul: base * 0.9, spd: 100 + r.gi * 2, crit: 0.08, dodge: 0.05, elem: e.elem, gi: r.gi, realm: e.realm, skills: genSkills(e.realm, e.elem, base), cds: {}, buffs: [], sp: '', look: { human: false, seed: e.realm * 7 + e.n.length, beast: e.kind, boss: e.boss } };
+  return { n: e.n, hp: Math.round(base * 13), hpMax: Math.round(base * 13), mp: base * 6, mpMax: base * 6, atk: base * 1.25, def: base * 0.65, soul: base * 0.9, spd: 100 + r.gi * 2, crit: 0.08, dodge: 0.05, elem: e.elem, gi: r.gi, realm: e.realm, skills: genSkills(e.realm, e.elem, base), cds: {}, buffs: [], sp: '', look: { human: false, seed: e.realm * 7 + e.n.length, beast: e.kind, boss: e.boss } };
 }
 export function npcFighter(n: NPC): Fighter {
   const r = REALMS[n.realm], ph = PHYS_MAP[n.phys], base = r.pow * 10 * npcMul(n);

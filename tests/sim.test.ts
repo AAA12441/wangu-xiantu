@@ -35,10 +35,11 @@ describe('玩家成长', () => {
       expect(g.p.realm).toBeGreaterThanOrEqual(1);
     }
   });
-  it('战斗：同阶可胜，越两大境界极难', () => {
-    const g = mk(); g.p.realm = 10; const s = G.pStats(g); g.p.hp = s.hp; g.p.mp = s.mp; let same = 0, hi = 0;
-    for (let i = 0; i < 100; i++) { if (autoBattle(G.playerFighter(g), G.enemyFighter(g, { n: 'a', kind: 'wolf', elem: '火', realm: 10 })).win) same++; if (autoBattle(G.playerFighter(g), G.enemyFighter(g, { n: 'b', kind: 'wolf', elem: '火', realm: 20 })).win) hi++; }
-    console.log('同阶胜率', same, '越10小阶胜率', hi); expect(same).toBeGreaterThan(40); expect(hi).toBeLessThan(5);
+  it('战斗：同阶有胜负，克制有影响，越两大境界极难', () => {
+    const g = mk(); g.p.realm = 10; const s = G.pStats(g); g.p.hp = s.hp; g.p.mp = s.mp; const rate = (elem: string, realm: number) => { g.p.elem = elem; let w = 0; for (let i = 0; i < 200; i++) if (autoBattle(G.playerFighter(g), G.enemyFighter(g, { n: 'a', kind: 'wolf', elem: '火', realm })).win) w++; return w / 2; };
+    const neutral = rate('土', 10), good = rate('水', 10), bad = rate('金', 10), hi = rate('土', 20);
+    console.log(`同阶胜率 中性${neutral}% 克制${good}% 被克${bad}% 越10小阶${hi}%`);
+    expect(neutral).toBeGreaterThan(25); expect(neutral).toBeLessThan(97); expect(good).toBeGreaterThanOrEqual(neutral); expect(bad).toBeLessThanOrEqual(neutral); expect(hi).toBeLessThan(5);
   });
   it('奇遇全部可结算', () => { const g = mk(); g.p.realm = 30; for (const ev of EVENTS) for (let i = 0; i < ev.ch.length; i++) for (let k = 0; k < 4; k++) { g.evt = { id: ev.id, sect: 0, npc: g.w.npcs[0].id }; G.chooseEvt(g, i); g.fight = undefined; } expect(g.p.hp).toBeGreaterThan(0); });
   it('坊市价格受买卖影响且不会无限套利', () => { const g = mk(); g.p.loc = 'yl'; g.p.ling = 1e6; const p0 = G.priceOf(g, 'p_qi'); for (let i = 0; i < 20; i++) G.buy(g, 'p_qi'); expect(G.priceOf(g, 'p_qi')).toBeGreaterThan(p0); expect(G.sellPrice(g, 'p_qi')).toBeLessThan(p0); });
