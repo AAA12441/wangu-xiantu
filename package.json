@@ -6,6 +6,10 @@
   "scripts": {
     "dev": "vite",
     "assets": "node scripts/assets.mjs",
+    "assets:spec": "node scripts/asset-spec.mjs",
+    "assets:check": "node scripts/check-assets.mjs",
+    "assets:gen": "node scripts/gen-images.mjs",
+    "assets:keyout": "node scripts/keyout.mjs",
     "build": "node scripts/assets.mjs && tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",

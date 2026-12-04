@@ -44,3 +44,4 @@ python3 tests/e2e.py http://localhost:4173/ ./shots   # 浏览器端到端测试
 - [CHANGELOG.md](CHANGELOG.md)
 - [ASSET_LICENSES.md](ASSET_LICENSES.md) 素材来源与授权
 - [docs/ASSET_SPEC.md](docs/ASSET_SPEC.md) 图片素材生成规格与导入方法（把图片放进 `assets-src/` 即可替换程序绘制）
+- [docs/CODEX_PROMPT.md](docs/CODEX_PROMPT.md) 交给 Codex 批量生成全部素材的任务说明

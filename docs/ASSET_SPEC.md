@@ -263,6 +263,14 @@
 6. 天劫与突破背景
 7. 物品图标、功法图标、徽记、原石
 
+## 用 Codex 或脚本批量生成
+
+- 机器可读清单：`assets-src/manifest.json`，每项都含完整提示词、尺寸和背景要求。
+- 交给 Codex 的任务说明：`docs/CODEX_PROMPT.md`。
+- 用 API 直接批量生成：`OPENAI_API_KEY=... npm run assets:gen`。
+- 验收：`npm run assets:check`，检查缺失、分辨率、比例、空白图和透明背景。
+- 纯色背景转透明：`npm run assets:keyout -- assets-src/xxx.png`。
+
 ## 导入步骤
 
 1. 把图片改成表中的文件名，放进仓库 `assets-src/` 目录（可在 GitHub 网页上直接“Add file → Upload files”）。

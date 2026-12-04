@@ -1,9 +1,24 @@
 // 由游戏数据生成 docs/ASSET_SPEC.md，保证文件名与游戏内 ID 一致。用法：node scripts/asset-spec.mjs
 import fs from 'node:fs';
 import { ITEMS, SECT_SEED, TIERS, GRADES } from '../src/data.ts';
-const L = [];
-const sec = (t, intro) => L.push(`\n## ${t}\n`, intro, '');
-const tbl = rows => { L.push('| 文件名 | 画面内容（可直接作为提示词主体） |', '|---|---|'); for (const [f, d] of rows) L.push(`| \`${f}.png\` | ${d} |`); L.push(''); };
+const L = [], M = [];
+const STYLE = '东方玄幻、国风幻想的2D游戏美术，厚涂与水墨晕染结合，主色为墨黑、深青、暗金、玉白，少量紫色点缀，柔和体积光，细节精致，原创设计';
+const NEG = '画面中不得出现任何文字、汉字、字母、数字、印章、水印、签名、边框、UI元素；不得模仿任何已有动画、漫画、游戏或画师的角色与画风';
+let CUR = null;
+const CAT = {
+  '1': { size: '1024x1536', bg: 'opaque', req: '竖版全屏背景，画面上方三分之一保持较暗且简洁以便叠加文字，重要内容放在中部，整体偏暗' },
+  '2': { size: '1024x1536', bg: 'opaque', req: '竖版俯视地图底图，只画地形地貌，不画任何地名、图标、道路标记、城市符号或指南针，整体偏暗、对比度低' },
+  '3': { size: '1536x1024', bg: 'opaque', req: '横版场景背景，画面中下部正中保持空旷不放主体（游戏会在那里叠加人物），建筑与山峰放在两侧或远景' },
+  '4': { size: '1024x1024', bg: 'transparent', req: '单人半身像，头顶到胸口，正面或微侧，脸部位于画面正中偏上，肩部不超出画面中间80%宽度，透明背景，无地面无阴影' },
+  '5': { size: '1024x1024', bg: 'transparent', req: '单只生物，全身或上半身，正面或四分之三侧面，占画面约85%，使用中性的灰黑与暗银配色，不带明显的元素颜色光效，透明背景，无地面无阴影' },
+  '6': { size: '1024x1024', bg: 'transparent', req: '游戏物品图标，单个物体居中，占画面约80%，轮廓清晰简洁，缩小到40像素仍可辨认，透明背景，无底座无投影' },
+  '7': { size: '1024x1024', bg: 'transparent', req: '游戏技能类别图标，单个象征物居中，占画面约80%，轮廓清晰简洁，缩小到40像素仍可辨认，透明背景' },
+  '8': { size: '1024x1024', bg: 'transparent', req: '圆形或盾形纹章徽记，居中，占画面约85%，图形化、对称，透明背景' },
+  '9': { size: '1024x1024', bg: 'transparent', req: '一块未切开的原石，不规则形状，居中占画面约80%，无底座无投影无明显方向性，透明背景' },
+  '10': { size: '1024x1024', bg: 'opaque', req: '手机应用图标，主体放在中心70%范围内，四角会被裁成圆角，构图简洁醒目，缩小到48像素仍可辨认' },
+};
+const sec = (t, intro) => { CUR = CAT[t.split('.')[0]]; L.push(`\n## ${t}\n`, intro, ''); };
+const tbl = rows => { L.push('| 文件名 | 画面内容（可直接作为提示词主体） |', '|---|---|'); for (const [f, d] of rows) { L.push(`| \`${f}.png\` | ${d} |`); M.push({ file: f + '.png', size: CUR.size, background: CUR.bg, optional: f.startsWith('boss_'), prompt: `${STYLE}。${CUR.req}。画面内容：${d}。${NEG}。` }); } L.push(''); };
 let total = 0; const cnt = rows => { total += rows.length; return rows; };
 
 L.push(`# 万古仙途 · 图片素材生成规格
@@ -113,6 +128,14 @@ L.push(`## 汇总
 6. 天劫与突破背景
 7. 物品图标、功法图标、徽记、原石
 
+## 用 Codex 或脚本批量生成
+
+- 机器可读清单：\`assets-src/manifest.json\`，每项都含完整提示词、尺寸和背景要求。
+- 交给 Codex 的任务说明：\`docs/CODEX_PROMPT.md\`。
+- 用 API 直接批量生成：\`OPENAI_API_KEY=... npm run assets:gen\`。
+- 验收：\`npm run assets:check\`，检查缺失、分辨率、比例、空白图和透明背景。
+- 纯色背景转透明：\`npm run assets:keyout -- assets-src/xxx.png\`。
+
 ## 导入步骤
 
 1. 把图片改成表中的文件名，放进仓库 \`assets-src/\` 目录（可在 GitHub 网页上直接“Add file → Upload files”）。
@@ -124,4 +147,5 @@ L.push(`## 汇总
 体质异象、大道、单部功法、成就、突破特效目前没有独立的图片位，仍由程序绘制或文字呈现；如果想给它们配图，需要先在游戏里增加对应的显示位置。
 `);
 fs.writeFileSync('docs/ASSET_SPEC.md', L.join('\n'));
+fs.writeFileSync('assets-src/manifest.json', JSON.stringify({ version: 1, note: '由 scripts/asset-spec.mjs 生成，勿手改', assets: M }, null, 1));
 console.log('items', total);
