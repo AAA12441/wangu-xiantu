@@ -1,12 +1,13 @@
 {
   "name": "wangu-xiantu",
   "private": true,
-  "version": "0.1.3",
+  "version": "0.2.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "assets": "node scripts/assets.mjs",
     "assets:spec": "node scripts/asset-spec.mjs",
+    "assets:pixel": "node scripts/pixel/index.mjs",
     "assets:check": "node scripts/check-assets.mjs",
     "assets:gen": "node scripts/gen-images.mjs",
     "assets:keyout": "node scripts/keyout.mjs",

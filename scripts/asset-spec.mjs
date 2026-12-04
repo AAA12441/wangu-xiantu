@@ -133,13 +133,20 @@ L.push(`## 汇总
 6. 天劫与突破背景
 7. 物品图标、功法图标、徽记、原石
 
-## 用 Codex 或脚本批量生成
+## 当前素材来源
 
-- 机器可读清单：\`assets-src/manifest.json\`，每项都含完整提示词、尺寸和背景要求。
-- 交给 Codex 的任务说明：\`docs/CODEX_PROMPT.md\`。
-- 用 API 直接批量生成：\`OPENAI_API_KEY=... npm run assets:gen\`。
-- 验收：\`npm run assets:check\`，检查缺失、分辨率、比例、空白图和透明背景。
-- 纯色背景转透明：\`npm run assets:keyout -- assets-src/xxx.png\`。
+全部 143 项目前由 \`scripts/pixel/\` 中的代码在原生分辨率上逐像素绘制：
+- \`items.mjs\`：图标、徽记、原石、应用图标
+- \`chars.mjs\`：人物与妖兽
+- \`scenes.mjs\`：场景、背景、地图
+
+运行 \`npm run assets:pixel\` 可重新生成全部素材，加 \`-- --only item_\` 只重绘指定前缀，加 \`-- --sheet 目录\` 同时输出按尺寸分组的预览拼图。
+
+如果想用其他工具（如 AI 生图）替换其中某些项，按本文提示词生成 1024 级大图，覆盖 \`assets-src/\` 中的同名文件即可。导入时会自动缩到原生像素分辨率并整理调色板。相关工具：
+- \`assets-src/manifest.json\`：机器可读清单，含每项的完整提示词
+- \`npm run assets:gen\`：调用 OpenAI 图像接口批量生成
+- \`npm run assets:keyout\`：纯色背景转透明
+- \`npm run assets:check\`：验收
 
 ## 导入步骤
 

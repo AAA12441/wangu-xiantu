@@ -19,7 +19,7 @@
 - 闭关与离线结算报告、寿元、因果、轮回转世继承
 - 5 种模式：普通、休闲、硬核、沙盒、观察者
 - 3 个存档位、自动存档、导出/导入、备份恢复；PWA 可安装、离线可玩
-- 美术全部为程序化 SVG/Canvas 原创绘制，音效与配乐由 Web Audio 实时生成
+- 美术为原创像素画：143 项素材（立绘、妖兽、场景、天劫背景、地图、图标等）由 `scripts/pixel/` 中的代码逐像素绘制；音效与配乐由 Web Audio 实时生成
 
 未完成的部分见 [TASKS.md](TASKS.md)。
 
@@ -44,4 +44,3 @@ python3 tests/e2e.py http://localhost:4173/ ./shots   # 浏览器端到端测试
 - [CHANGELOG.md](CHANGELOG.md)
 - [ASSET_LICENSES.md](ASSET_LICENSES.md) 素材来源与授权
 - [docs/ASSET_SPEC.md](docs/ASSET_SPEC.md) 图片素材生成规格与导入方法（把图片放进 `assets-src/` 即可替换程序绘制）
-- [docs/CODEX_PROMPT.md](docs/CODEX_PROMPT.md) 交给 Codex 批量生成全部素材的任务说明

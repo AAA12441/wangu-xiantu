@@ -8,6 +8,8 @@ import gen from './assets.gen.json';
 const KEYS: string[] = (gen as any).keys || [];
 export const hasAsset = (k: string) => KEYS.includes(k);
 export const assetUrl = (k: string) => `${import.meta.env.BASE_URL}assets/${k}.webp`;
+// 像素图按原生尺寸的整数倍显示；比原生小时平滑缩小，避免丢失五官等细节
+export const pxFit = (avail: number, native: number) => avail >= native ? { size: native * Math.floor(avail / native), r: 'pixelated' as const } : { size: avail, r: 'auto' as const };
 export const pickAsset = (...ks: (string | false | undefined)[]) => { for (const k of ks) if (k && hasAsset(k)) return assetUrl(k); return ''; };
 const POOL = { m: KEYS.filter(k => k.startsWith('portrait_m_')), f: KEYS.filter(k => k.startsWith('portrait_f_')) };
 
@@ -17,7 +19,7 @@ const HAIR = ['#14161c', '#1d2333', '#2b1d1a', '#d9dde3', '#3a2f4a', '#0f2a2c'];
 export function Portrait({ seed, phys = 'fan', sex = 0, size = 96, ring = true }: { seed: number; phys?: string; sex?: number; size?: number; ring?: boolean }) {
   const r = seeded(seed), ph = PHYS_MAP[phys] || PHYS_MAP.fan, ec = ELEM_COLOR[ph.elem], skin = SKIN[Math.floor(r() * 4)], hair = HAIR[Math.floor(r() * 6)];
   const pool = sex ? POOL.f : POOL.m;
-  if (pool.length) return <span className="portrait" style={{ display: 'inline-block', width: size, height: size * 1.2, background: ring ? `#0d1417 radial-gradient(circle at 50% 40%, ${ec}55, transparent 70%)` : undefined, border: ring ? '1px solid rgba(201,169,97,.55)' : undefined, boxSizing: 'border-box', overflow: 'hidden', verticalAlign: 'top' }}><img src={assetUrl(pool[seed % pool.length])} alt="" loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} /></span>;
+  if (pool.length) { const f = pxFit(size, 80); return <span className="portrait" style={{ display: 'inline-flex', alignItems: 'flex-end', justifyContent: 'center', width: size, height: size * 1.2, background: ring ? `#0d1417 radial-gradient(circle at 50% 40%, ${ec}55, transparent 70%)` : undefined, border: ring ? '1px solid rgba(201,169,97,.55)' : undefined, boxSizing: 'border-box', overflow: 'hidden', verticalAlign: 'top' }}><img src={assetUrl(pool[seed % pool.length])} alt="" loading="lazy" style={{ width: f.size, height: f.size * 1.2, imageRendering: f.r, display: 'block', flex: 'none' }} /></span>; }
   const style = Math.floor(r() * 3), robe = ['#1f3b3d', '#2a2440', '#3b2a22', '#22303f', '#3a3a35', '#40242b'][Math.floor(r() * 6)], eye = r() > 0.5, id = 'p' + seed + phys;
   return (
     <svg width={size} height={size * 1.2} viewBox="0 0 100 120" className="portrait">
@@ -55,7 +57,7 @@ const BEAST_PATH: Record<string, string> = {
 export function Beast({ kind, elem = '无', size = 110, boss = false }: { kind: string; elem?: string; size?: number; boss?: boolean }) {
   const c = ELEM_COLOR[elem] || '#cfd8d3', id = 'b' + kind + elem + (boss ? 1 : 0);
   const img = pickAsset(boss && 'boss_' + kind, 'beast_' + kind);
-  if (img) return <img className="beast" src={img} alt="" width={size} height={size} style={{ objectFit: 'contain', filter: `drop-shadow(0 0 ${boss ? 14 : 8}px ${boss ? '#ff4433' : c})` }} />;
+  if (img) { const f = pxFit(size, 96); return <img className="beast" src={img} alt="" width={f.size} height={f.size} style={{ imageRendering: f.r, filter: `drop-shadow(0 0 ${boss ? 6 : 4}px ${boss ? '#ff4433' : c})` }} />; }
   return (
     <svg width={size} height={size} viewBox="0 0 120 120" className="beast">
       <defs><radialGradient id={id} cx="50%" cy="45%" r="55%"><stop offset="0" stopColor={c} stopOpacity="0.55" /><stop offset="0.7" stopColor={c} stopOpacity="0.08" /><stop offset="1" stopColor={c} stopOpacity="0" /></radialGradient>
@@ -103,7 +105,7 @@ export function Icon({ k, g = 0, size = 44, lv, id }: { k: string; g?: number; s
   const c = GRADE_COLOR[Math.min(6, g)], img = pickAsset(id && 'item_' + id, 'icon_' + k);
   return (
     <span className={'icon' + (g >= 4 ? ' rare' : '')} style={{ width: size, height: size, color: c, borderColor: c, ['--gc' as any]: c }}>
-      {img ? <img src={img} alt="" loading="lazy" style={{ width: size - 4, height: size - 4, objectFit: 'cover' }} /> : <svg viewBox="0 0 44 44" width={size - 6} height={size - 6}>{GLYPH[k] || GLYPH.core}</svg>}
+      {img ? (() => { const f = pxFit(size - 4, 32); return <img src={img} alt="" loading="lazy" style={{ width: f.size, height: f.size, imageRendering: f.r }} />; })() : <svg viewBox="0 0 44 44" width={size - 6} height={size - 6}>{GLYPH[k] || GLYPH.core}</svg>}
       {lv ? <i>+{lv}</i> : null}
     </span>
   );

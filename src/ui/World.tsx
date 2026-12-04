@@ -84,7 +84,7 @@ export function ShopModal() {
 
 function StoneArt({ seed, g: gr, glow }: { seed: number; g: number; glow?: string }) {
   const r = seeded(seed), pts = Array.from({ length: 9 }, (_, i) => { const a = i / 9 * Math.PI * 2, d = 30 + r() * 14; return `${50 + Math.cos(a) * d},${52 + Math.sin(a) * d * 0.85}`; }).join(' '); const col = ['#6b6a66', '#5d7a70', '#5b5f86', '#8a6f4a'][gr];
-  if (hasAsset('stone_' + gr)) return <div style={{ position: 'relative', width: '100%' }}>{glow && <div className="twinkle" style={{ position: 'absolute', inset: 0, borderRadius: '50%', background: glow, opacity: 0.35, filter: 'blur(8px)' }} />}<img src={assetUrl('stone_' + gr)} alt="" style={{ position: 'relative', width: '100%', display: 'block', transform: `rotate(${seed % 40 - 20}deg) scaleX(${seed % 2 ? -1 : 1})` }} /></div>;
+  if (hasAsset('stone_' + gr)) return <div style={{ position: 'relative', width: '100%' }}>{glow && <div className="twinkle" style={{ position: 'absolute', inset: 0, borderRadius: '50%', background: glow, opacity: 0.35, filter: 'blur(8px)' }} />}<img src={assetUrl('stone_' + gr)} alt="" style={{ position: 'relative', width: '100%', display: 'block', imageRendering: 'pixelated', transform: `rotate(${seed % 40 - 20}deg) scaleX(${seed % 2 ? -1 : 1})` }} /></div>;
   return <svg viewBox="0 0 100 100" width="100%"><defs><radialGradient id={'st' + seed} cx="40%" cy="35%"><stop offset="0" stopColor={col} /><stop offset="1" stopColor="#15191a" /></radialGradient></defs>
     {glow && <circle cx="50" cy="52" r="46" fill={glow} opacity="0.35" className="twinkle" />}
     <polygon points={pts} fill={`url(#st${seed})`} stroke="#000" strokeWidth="1.5" />

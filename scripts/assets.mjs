@@ -23,9 +23,11 @@ const keys = [], bad = [];
 for (const f of fs.existsSync(SRC) ? fs.readdirSync(SRC) : []) {
   const ext = path.extname(f).toLowerCase(); if (!['.png', '.jpg', '.jpeg', '.webp'].includes(ext)) continue;
   const key = path.basename(f, path.extname(f)).toLowerCase();
-  if (key === 'app_icon') { const px = await (await pixelate(path.join(SRC, f), 64, 64, 32)).flatten({ background: '#0b1114' }).png().toBuffer(); for (const [n, s] of [['icon-192.png', 192], ['icon-512.png', 512], ['apple-touch-icon.png', 180]]) await sharp(px).resize(s, s, { kernel: 'nearest' }).png().toFile('public/' + n); continue; }
+  if (key === 'app_icon') { const am = await sharp(path.join(SRC, f)).metadata(); const px = await (am.width === 64 && am.height === 64 ? sharp(path.join(SRC, f)) : await pixelate(path.join(SRC, f), 64, 64, 32)).flatten({ background: '#0b1114' }).png().toBuffer(); for (const [n, s] of [['icon-192.png', 192], ['icon-512.png', 512], ['apple-touch-icon.png', 180]]) await sharp(px).resize(s, s, { kernel: 'nearest' }).png().toFile('public/' + n); continue; }
   const r = RULES.find(r => r[0].test(key)); if (!r) { bad.push(f); continue; }
-  await (await pixelate(path.join(SRC, f), r[1], r[2], r[3])).webp({ lossless: true }).toFile(path.join(OUT, key + '.webp'));
+  const meta = await sharp(path.join(SRC, f)).metadata();
+  const img = meta.width === r[1] && meta.height === r[2] ? sharp(path.join(SRC, f)) : await pixelate(path.join(SRC, f), r[1], r[2], r[3]); // 原生尺寸的像素图原样保留
+  await img.webp({ lossless: true }).toFile(path.join(OUT, key + '.webp'));
   keys.push(key);
 }
 for (const f of fs.readdirSync(OUT)) if (!keys.includes(path.basename(f, '.webp'))) fs.rmSync(path.join(OUT, f));
