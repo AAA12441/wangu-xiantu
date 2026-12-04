@@ -2,7 +2,7 @@
 
 你在 `wangu-xiantu` 仓库中工作。这是一款已经上线的纯前端修仙网页游戏（React + TypeScript + Vite），目前所有美术由代码绘制。游戏已内置图片导入机制：`assets-src/` 目录里按规定命名的 PNG 会在构建时自动裁切、转 WebP 并替换对应的程序绘制。
 
-你的任务是**生成清单中的全部图片，通过验收，然后提交**。不要修改游戏代码。
+你的任务是**生成清单中的全部图片，通过验收，最后打包成 zip 发给我**。不要修改游戏代码。
 
 **美术风格是像素画（pixel art）。** 如果你之前按旧版提示词生成过厚涂风格的图片，请全部丢弃，按当前清单重新生成。
 
@@ -95,23 +95,43 @@ npm test
 
 两者都必须成功。
 
-## 6. 提交
+## 6. 打包交付（必做）
 
-1. 在 `ASSET_LICENSES.md` 末尾的“外部导入的图片”一节追加一条记录：日期、生成工具与模型名、覆盖的文件范围（例如“assets-src/ 全部 143 项”）、是否使用了品红去底。
-2. 只提交 `assets-src/*.png` 和 `ASSET_LICENSES.md`：
-   - 不要提交 `public/assets/`，构建时会自动生成。
-   - 不要改动 `src/`、`scripts/`、`assets-src/manifest.json`。
-3. 提交信息：`art: 导入 AI 生成的图片素材（N 项）`。
-4. 推送到 `main`。如果没有直接推送权限，就新建分支 `art/generated-assets` 并开一个 Pull Request。
-5. 任何 API 密钥都只能放在环境变量里，**绝不能**写进任何文件或提交记录。
+全部生成并通过验收后，把图片打成一个 zip 发给我。zip 是本任务的交付物。
 
-## 7. 最终报告
+1. 打包命令：
+
+   ```bash
+   cd assets-src && zip -9 -X ../wangu-xiantu-assets.zip *.png && cd ..
+   unzip -l wangu-xiantu-assets.zip | tail -1   # 核对文件数
+   ```
+
+2. zip 的要求：
+   - 文件名为 `wangu-xiantu-assets.zip`。
+   - 解压后**直接就是 PNG 文件**，不能套任何文件夹。
+   - 只包含清单里的 PNG（不要 `manifest.json`、`README.md`、去底前的原图、临时文件或 `public/assets/` 里的 webp）。
+   - 文件名与清单完全一致，全小写。
+3. 用当前环境提供的方式把这个 zip 文件发给我（作为附件或可下载的文件）。如果环境无法直接发送文件，就把它提交到仓库的 `deliverables/` 目录，并在报告里写明路径。
+4. 不要修改 `src/`、`scripts/`、`assets-src/manifest.json`。
+
+## 7. 推送到仓库（可选）
+
+如果你有推送权限，在发出 zip 之后可以顺带提交：
+
+1. 在 `ASSET_LICENSES.md` 末尾的“外部导入的图片”一节追加一条记录：日期、生成工具与模型名、覆盖的文件范围、是否使用了品红去底。
+2. 只提交 `assets-src/*.png` 和 `ASSET_LICENSES.md`（不要提交 zip，也不要提交 `public/assets/`）。
+3. 提交信息：`art: 导入 AI 生成的像素素材（N 项）`。
+4. 推送到 `main`，或新建分支 `art/generated-assets` 并开 Pull Request。
+
+推送失败不影响交付，zip 发出即可。任何 API 密钥都只能放在环境变量里，**绝不能**写进任何文件、zip 或提交记录。
+
+## 8. 最终报告
 
 用中文回复，包含：
 
 - 使用的生成方式与模型
-- 合格数量 / 总数
+- 合格数量 / 总数，zip 内的文件数与大小
 - 未完成或仍不满意的文件清单及原因
 - 哪些透明图用了品红去底
 - 你亲自查看时发现并已修正的问题
-- 提交的分支或 PR 链接
+- zip 的发送方式；如果推送了，写上分支或 PR 链接
