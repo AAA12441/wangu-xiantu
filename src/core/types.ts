@@ -418,6 +418,8 @@ export interface FighterSpec {
   lv: number; realm: number; stats: Stats; hpNow?: number; mpNow?: number;
   skills: { id: string; name: string; skill: SkillDef }[];
   elem?: DmgElem; isPlayer?: boolean; npc?: number; boss?: boolean; pet?: boolean;
+  /** 人形角色外观（render/characters 的 Appearance） */ look?: object;
+  /** 战斗特性标识（体质/道路/法则带来的机制），由战斗引擎解释 */ traits?: string[];
 }
 export interface BattleSetup {
   id: number; title: string;
