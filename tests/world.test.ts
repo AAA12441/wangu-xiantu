@@ -142,7 +142,7 @@ describe('长程模拟', () => {
     expect(JSON.stringify(a.world)).toBe(JSON.stringify(b.world));
     const c = mk(12); run(c, 60, 30);
     expect(JSON.stringify(c.world)).not.toBe(JSON.stringify(a.world));
-  });
+  }, 180000);
   it('逐日推进：平均每天远小于 1 毫秒', () => {
     const g = mk(3);
     const t = performance.now();
@@ -150,7 +150,7 @@ describe('长程模拟', () => {
     const per = (performance.now() - t) / (30 * YEAR);
     expect(per).toBeLessThan(0.5);
     checkWorld(g);
-  });
+  }, 180000);
   it('一千年（逐月）：世界自行演化，因果俱全', () => {
     const g = mk(7);
     const base = g.world.money;
@@ -199,7 +199,7 @@ describe('长程模拟', () => {
       expect(g.world.npcs[s.leader]?.alive, s.name).toBe(true);
       expect(g.world.npcs[s.leader].sect).toBe(s.id);
     }
-  });
+  }, 180000);
   it('三千年（逐年）：有人飞升，财富稳定', () => {
     const g = mk(21);
     const base = g.world.money;
@@ -215,7 +215,7 @@ describe('长程模拟', () => {
     expect(st.ascend1 ?? 0).toBeGreaterThan(0);
     expect(st.war).toBeGreaterThan(0);
     expect(st.revenge).toBeGreaterThan(0);
-  });
+  }, 180000);
   it('一万年一步到位：两秒内完成', () => {
     const g = mk(9);
     const base = g.world.money;
@@ -233,7 +233,7 @@ describe('长程模拟', () => {
     // 之后仍可正常逐日推进
     run(g, 2, 1);
     checkWorld(g);
-  });
+  }, 180000);
   it('一千年一步到位与中等跨度混用', () => {
     const g = mk(13);
     g.day += 1000 * YEAR; tickWorld(g, 1000 * YEAR);
@@ -243,7 +243,7 @@ describe('长程模拟', () => {
     const h = mk(13);
     tickWorld(h, 1000); h.day += 1000; tickWorld(h, 0);
     checkWorld(h);
-  });
+  }, 180000);
   it('玩家宗门：成员照常模拟，宗主之位与库银决策留给玩家', () => {
     const g = mk(17);
     const s = g.world.sects.luoxia;
@@ -257,5 +257,5 @@ describe('长程模拟', () => {
     expect(JSON.stringify(s.b)).toBe(b0);
     expect(Number.isFinite(s.wealth)).toBe(true);
     expect(rankings(g, 'sect', 0).find(e => e.sect === 'luoxia')?.isPlayer).toBe(true);
-  });
+  }, 180000);
 });

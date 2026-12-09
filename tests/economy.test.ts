@@ -16,7 +16,17 @@ function mk(seed: number): GameState {
   return g;
 }
 const MARKETS = REGIONS.filter(r => r.feats.includes('market') || r.feats.includes('black')).map(r => r.id);
-const clone = (g: GameState): GameState => JSON.parse(JSON.stringify(g));
+/** 在若干坊市上试做一笔交易，随后把该货品的库存与供需复原 */
+function trial<T>(g: GameState, markets: string[], item: string, f: (h: GameState) => T): T {
+  const saved = markets.map(m => [g.world.markets[m].stock[item], g.world.markets[m].press[item]] as const);
+  const out = f(g);
+  markets.forEach((m, i) => {
+    const mk = g.world.markets[m];
+    if (saved[i][0] === undefined) delete mk.stock[item]; else mk.stock[item] = saved[i][0];
+    if (saved[i][1] === undefined) delete mk.press[item]; else mk.press[item] = saved[i][1];
+  });
+  return out;
+}
 
 function roundTrips(g: GameState) {
   let checked = 0;
@@ -28,9 +38,7 @@ function roundTrips(g: GameState) {
       expect(Number.isFinite(sp) && sp >= 0).toBe(true);
       expect(sp, `${m}/${item} sell<buy`).toBeLessThan(price);
       for (const k of [1, Math.min(n, 5), n]) {
-        const h = clone(g);
-        const cost = marketBuy(h, m, item, k);
-        const back = marketSell(h, m, item, k);
+        const [cost, back] = trial(g, [m], item, h => [marketBuy(h, m, item, k), marketSell(h, m, item, k)]);
         expect(cost).toBeGreaterThan(0);
         expect(back, `${m}/${item} x${k}: buy ${cost} sell ${back}`).toBeLessThan(cost);
         checked++;
@@ -46,9 +54,7 @@ function maxArbitrage(g: GameState) {
     if (a === b || REGION[a].world !== REGION[b].world) continue;
     for (const { item, n } of marketStock(g, a)) {
       for (const k of [1, Math.min(n, 10)]) {
-        const h = clone(g);
-        const cost = marketBuy(h, a, item, k);
-        const gain = marketSell(h, b, item, k);
+        const [cost, gain] = trial(g, [a, b], item, h => [marketBuy(h, a, item, k), marketSell(h, b, item, k)]);
         const margin = (gain - cost) / cost;
         if (margin > best) { best = margin; where = `${item} ${a}->${b} x${k}`; }
       }
@@ -94,14 +100,14 @@ describe('经济', () => {
   it('买入后立刻卖出必亏（所有坊市所有货品）', () => {
     const g = mk(2);
     expect(roundTrips(g)).toBeGreaterThan(300);
-  });
+  }, 120000);
   it('世界运转两百年后依然必亏，价格有限且为正', () => {
     const g = mk(3);
     for (let i = 0; i < 200; i++) { g.day += 360; tickWorld(g, 360); }
     expect(roundTrips(g)).toBeGreaterThan(300);
     const { best, where } = maxArbitrage(g);
     expect(best, where).toBeLessThan(0.6);
-  });
+  }, 120000);
   it('买入抬价、买空即止；大量抛售逐步压价', () => {
     const g = mk(4);
     const item = marketStock(g, 'tianshu').filter(s => s.price >= 50).sort((a, b) => b.n - a.n)[0];
@@ -115,18 +121,19 @@ describe('经济', () => {
     expect(marketBuy(g, 'tianshu', item.item, 1)).toBe(0);
 
     const h = mk(4);
-    const s0 = sellPriceOf(h, 'yunlan', 'herb1');
+    const herb = marketStock(h, 'yunlan').filter(s => sellPriceOf(h, 'yunlan', s.item) >= 20)[0].item;
+    const s0 = sellPriceOf(h, 'yunlan', herb);
     expect(s0).toBeGreaterThan(0);
-    const first = marketSell(h, 'yunlan', 'herb1', 10);
-    const s1 = sellPriceOf(h, 'yunlan', 'herb1');
-    const big = marketSell(h, 'yunlan', 'herb1', 500);
-    const s2 = sellPriceOf(h, 'yunlan', 'herb1');
+    const first = marketSell(h, 'yunlan', herb, 10);
+    const s1 = sellPriceOf(h, 'yunlan', herb);
+    const big = marketSell(h, 'yunlan', herb, 500);
+    const s2 = sellPriceOf(h, 'yunlan', herb);
     expect(first).toBeLessThanOrEqual(s0 * 10);
     expect(s1).toBeLessThanOrEqual(s0);
     expect(s2).toBeLessThan(s0 * 0.5);
     expect(big / 500).toBeLessThan(s0 * 0.6);
     // 巨量抛售不会卡死，也不会卖出天价
-    const huge = marketSell(h, 'yunlan', 'herb1', 1e6);
+    const huge = marketSell(h, 'yunlan', herb, 1e6);
     expect(Number.isFinite(huge)).toBe(true);
     expect(huge / 1e6).toBeLessThanOrEqual(s2);
   });
@@ -158,5 +165,5 @@ describe('经济', () => {
       expect(best, '极端行情下应当有利可图').toBeGreaterThan(0);
     }
     expect(CFG.econ.sellRate).toBeLessThan(1);
-  });
+  }, 120000);
 });

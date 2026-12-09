@@ -12,7 +12,7 @@ import { aliveNpcs, simOf } from './history';
 import { ERAS } from './events';
 
 /** 卖出价不会超过同界最便宜进货价的这个倍数（行商套利的上限） */
-const ARB_CAP = 1.45;
+const ARB_CAP = 1.12;
 /** 紧缺时坊市愿意多出的收购溢价 */
 const SCARCE_BONUS = 0.45;
 const NORMAL_CATS: ItemCat[] = ['herb', 'ore', 'core', 'pill', 'talisman', 'array', 'seed', 'recipe'];
@@ -20,7 +20,7 @@ const BLACK_CATS: ItemCat[] = ['treasure', 'shard', 'manual', 'egg'];
 const BASE_STOCK = [40, 30, 20, 12, 8, 6, 4, 3, 2, 2];
 const CAT_STOCK: Partial<Record<ItemCat, number>> = { herb: 1.5, ore: 1.5, pill: 1, core: 0.8, seed: 0.8 };
 
-interface Cand { id: string; black: boolean; target: number }
+interface Cand { id: string; black: boolean; target: number; cat: ItemCat }
 const ASSORT = new Map<string, Map<string, Cand>>();
 const MARKET_IDS: string[] = [];
 const WORLD_MARKETS: string[][] = [];
@@ -68,13 +68,19 @@ function assortment(region: string): Map<string, Cand> {
       if (d.cat === 'ore' && r.feats.includes('mine')) t *= 1.5;
       if (black) t *= 0.4;
       if (!hasMarket) t *= 0.6;
-      m.set(d.id, { id: d.id, black, target: Math.max(1, Math.round(t)) });
+      m.set(d.id, { id: d.id, black, target: Math.max(1, Math.round(t)), cat: d.cat });
     }
   }
   ASSORT.set(region, m);
   return m;
 }
 
+const ASSORT_LIST = new Map<string, Cand[]>();
+function assortList(region: string): Cand[] {
+  let l = ASSORT_LIST.get(region);
+  if (!l) { l = [...assortment(region).values()]; ASSORT_LIST.set(region, l); }
+  return l;
+}
 const CAT_LIST = new Map<string, Cand[]>();
 /** 某坊市经营的某类货品 */
 function catList(region: string, cat: ItemCat): Cand[] {
@@ -122,10 +128,10 @@ function coreAt(g: GameState, region: string, d: ItemDef, p: number): number {
   const idx = g.world.priceIndex > 0 ? g.world.priceIndex : 1;
   return d.price * idx * regionMod(region, d) * (1 + CFG.econ.pressAmp * p);
 }
-function buyAt(g: GameState, region: string, d: ItemDef, p: number): number {
-  const x = coreAt(g, region, d, p) * markupOf(region, d.id) * (1 + CFG.econ.taxRate);
-  return Math.max(1, Math.ceil(x));
-}
+/** 未取整的买入价 */
+const rawBuy = (g: GameState, region: string, d: ItemDef, p: number) =>
+  coreAt(g, region, d, p) * markupOf(region, d.id) * (1 + CFG.econ.taxRate);
+const buyAt = (g: GameState, region: string, d: ItemDef, p: number) => Math.max(1, Math.ceil(rawBuy(g, region, d, p)));
 function targetOf(region: string, d: ItemDef): number {
   return assortment(region).get(d.id)?.target ?? Math.max(2, Math.round(BASE_STOCK[clamp(d.grade, 1, 10) - 1] * 0.3));
 }
@@ -137,7 +143,7 @@ function cheapestBuy(g: GameState, world: number, d: ItemDef): number {
   for (const id of marketsOfWorld(world)) {
     const m = g.world.markets[id];
     if (!m || !assortment(id).has(d.id)) continue;
-    const b = buyAt(g, id, d, pressOf(m, d.id));
+    const b = rawBuy(g, id, d, pressOf(m, d.id));
     if (b < best) best = b;
   }
   return best;
@@ -272,11 +278,15 @@ function producerMul(g: GameState, world: number, cat: ItemCat): number {
 function restock(g: GameState, region: string, m: MarketState, full: boolean, mulCache: Map<string, number>): void {
   const world = REGION[region].world;
   const asm = assortment(region);
-  for (const c of asm.values()) {
-    const d = ITEM[c.id];
-    const key = world + d.cat;
-    let pm = mulCache.get(key);
-    if (pm === undefined) { pm = producerMul(g, world, d.cat); mulCache.set(key, pm); }
+  const mul: Partial<Record<ItemCat, number>> = {};
+  for (const c of assortList(region)) {
+    let pm = mul[c.cat];
+    if (pm === undefined) {
+      const key = world + c.cat;
+      pm = mulCache.get(key);
+      if (pm === undefined) { pm = producerMul(g, world, c.cat); mulCache.set(key, pm); }
+      mul[c.cat] = pm;
+    }
     const target = Math.max(1, Math.round(c.target * pm));
     const cur = m.stock[c.id] ?? 0;
     if (cur === target) continue;
@@ -290,6 +300,7 @@ function restock(g: GameState, region: string, m: MarketState, full: boolean, mu
     if (asm.has(id)) continue;
     const left = Math.floor(m.stock[id] * 0.6);
     if (left > 0) m.stock[id] = left; else delete m.stock[id];
+    if (m.press[id]) m.press[id] = Math.abs(m.press[id]) < 0.05 ? 0 : m.press[id] * 0.6;
   }
 }
 
@@ -374,9 +385,10 @@ export function tickMarkets(g: GameState, day: number, elapsed: number): void {
     m.last = day;
     const months = el / 30;
     const keep = Math.pow(1 - CFG.econ.revert, months);
-    for (const k in m.press) {
-      const v = m.press[k];
-      if (v !== 0) m.press[k] = Math.abs(v * keep) < 0.002 ? 0 : v * keep;
+    const press = m.press;
+    for (const c of assortList(id)) {
+      const v = press[c.id];
+      if (v) press[c.id] = Math.abs(v * keep) < 0.002 ? 0 : v * keep;
     }
     // 按月累加，封顶三个月的量
     const k = Math.min(3, months);

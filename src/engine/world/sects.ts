@@ -55,7 +55,7 @@ const scaleOf = (world: number) => wealthAt(Math.max(1, WORLDS[world].capRealm -
 function econScale(s: SectState, members: NPC[]): number {
   let v = Math.max(0, s.mass) * wealthAt(massRealm(s.world)) * 0.3;
   for (const m of members) v += wealthAt(m.realm);
-  return Math.max(wealthAt(1) * 20, v * 0.6);
+  return Math.max(wealthAt(1) * 20, v * 0.4);
 }
 const aliveSects = (g: GameState, world?: number) =>
   Object.values(g.world.sects).filter(s => s.alive && (world === undefined || s.world === world));
@@ -517,7 +517,7 @@ export function tickSects(g: GameState, day: number, elapsed: number): void {
       }
       if (a.war || c.war || a.allies.includes(c.id)) continue;
       // 开战：积怨已深，或争夺必争之地
-      const pWar = r <= -75 ? 1 - Math.exp(-months * 0.0015 * strife) : contest && r <= -30 ? 1 - Math.exp(-months * 0.0006 * strife) : 0;
+      const pWar = r <= -75 ? 1 - Math.exp(-months * 0.0006 * strife) : contest && r <= -30 ? 1 - Math.exp(-months * 0.00025 * strife) : 0;
       if (pWar > 0 && chance(g, pWar)) {
         const [att, def] = c.isPlayer || (!a.isPlayer && a.power >= c.power) ? [a, c] : [c, a];
         if (att.isPlayer) continue;

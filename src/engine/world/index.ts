@@ -19,7 +19,7 @@ export type { RankBoard, RankEntry } from './rankings';
 export { WORLD_EVENT_KINDS, ERAS, eraCultMul, regionQi, regionDanger, favoredElem, startEvent } from './events';
 
 /** 大跨度快进时，把整段时间切成至多这么多步；每步里每个 NPC 只做一次统计式结算 */
-const MAX_CHUNKS = 300;
+const MAX_CHUNKS = 200;
 /** 不足一月的推进一步到位；更长的按月切分，直到触及步数上限 */
 const MIN_CHUNK = 30;
 const MONTH = 30;
@@ -45,7 +45,9 @@ export function tickWorld(g: GameState, dt: number): void {
       if (t < sim.due) sim.due = t;
     }
   }
-  const chunk = Math.max(Math.min(span, MIN_CHUNK), Math.ceil(span / MAX_CHUNKS));
+  // 跨度越大步子越大：一年以上按两月一步，十年以上按一季一步
+  const floor = span >= 3600 ? 90 : span >= 360 ? 60 : Math.min(span, MIN_CHUNK);
+  const chunk = Math.max(floor, Math.ceil(span / MAX_CHUNKS));
   const quiet = chunk >= 1800 ? 2 : chunk >= 180 ? 1 : 0;
   try {
     while (sim.day < target) {

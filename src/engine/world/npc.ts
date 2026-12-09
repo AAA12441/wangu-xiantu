@@ -210,7 +210,10 @@ function spawnYoung(g: GameState, world: number, opt: SpawnOpt = {}): NPC {
 // ───────────────────────── 关系 ─────────────────────────
 function setRel(n: NPC, id: number, v: number): void {
   n.rel[id] = clamp(Math.round(v), -100, 100);
+  TOUCHED.add(n);
 }
+/** 本次结算中关系表有变动的人 */
+const TOUCHED = new Set<NPC>();
 /** 关系表保持稀疏（每次结算后整理一次） */
 function trimRel(n: NPC): void {
   let keys = Object.keys(n.rel);
@@ -773,6 +776,10 @@ export function tierOf(g: GameState, n: NPC): number {
 
 /** 以累计经过的天数做一次结算 */
 export function stepNpc(g: GameState, n0: NPC, day: number): void {
+  stepNpc0(g, n0, day);
+  if (TOUCHED.size) { for (const x of TOUCHED) trimRel(x); TOUCHED.clear(); }
+}
+function stepNpc0(g: GameState, n0: NPC, day: number): void {
   const n = n0 as SimNPC;
   const e = Math.max(1, day - (n.last ?? n.next - CFG.world.tier[1]));
   n.last = day;
@@ -849,7 +856,6 @@ export function stepNpc(g: GameState, n0: NPC, day: number): void {
   // 与玩家的交情随性情缓慢变化
   const pr = g.player?.rel?.[n.id];
   if (pr) driftPlayerRel(n, pr, years);
-  trimRel(n);
   n.wealth = Math.max(0, Math.round(n.wealth));
   n.prog = clamp(n.prog, 0, 1);
   n.fame = clamp(Math.round(n.fame), 0, 9999);
