@@ -1,6 +1,6 @@
 // 事件 DSL 的简写构造器：只是为了让事件文本集中、易读，产出的仍是 core/types 中的原始结构。
-// bias 约定（供引擎解释）：luck / heart / wu / soul / bone 为「每点属性」的权重修正；
-// power 为「玩家总等级 − 当地危险等级」每级的修正；karma、favor 为每点业力 / 好感的修正。负值表示越高越不易发生。
+// bias 约定（与 engine/events.ts 一致）：luck / heart / wu / soul / bone 为「属性每高出 50 一点」的权重修正（常用 ±0.01–0.04）；
+// power 乘以「玩家战力 / 当地参考战力 − 1」（常用 ±0.3–0.6）；karma、favor 乘以「业力 / 50」「好感 / 50」（常用 ±0.2–0.4）。
 // lingshi：ls(n) 的 n 是「同阶典型身家」的倍数（scale: true），负数为花费。
 import type {
   AttrKey, Effect, EnemySpec, EventChoice, EventCond, EventOutcome, LawId, PathId, Slot, TechKind,

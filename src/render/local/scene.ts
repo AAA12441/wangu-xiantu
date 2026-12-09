@@ -342,11 +342,12 @@ export function buildScene(g: GameState, regionId: string): LocalScene {
 
   // ── 探索小径（通向地图边缘）与出口路牌 ──
   const eSide = rp[6] < 0.5 ? 0 : 1, ex = eSide ? W - 1 : 0, ein = eSide ? W - 1 - bt : bt;
-  for (let xx = Math.min(ex, ein); xx <= Math.max(ex, ein); xx++) b.road(xx, exploreRow);
   b.connect(ein, exploreRow);
+  for (let xx = Math.min(ex, ein); xx <= Math.max(ex, ein); xx++) b.road(xx, exploreRow);
   b.put('sign_trail', eSide ? W - 2 : 1, exploreRow - 1, { id: 'explore', label: '探索', target: { kind: 'explore' }, ax: eSide ? W - 2 : 1, ay: exploreRow });
   const sx = spineCols[spineCols.length - 1] + 1;
   b.put('sign_exit', sx, H - 2, { id: 'exit', label: '离开', target: { kind: 'exit' }, ax: sx - 1, ay: H - 2 });
+  for (let yy = H - 3; yy < H; yy++) for (let xx = spineCols[0] - 1; xx <= sx + 1; xx++) b.keep[b.i(xx, yy)] = 1;   // 出口附近不种树，路牌可见
 
   // ── 荒野式的其余地块、打坐处、采集点 ──
   if (!street) lots.forEach((l, k) => {
@@ -397,7 +398,7 @@ export function buildScene(g: GameState, regionId: string): LocalScene {
   const borderTile: Partial<Record<Style['border'], GName>> = { water: 'water0', cloud: 'cloud', void: 'void', star: 'star0' };
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const k = b.i(x, y), d = Math.min(x, y, W - 1 - x, H - 1 - y), n = th(seed, x, y, 2);
-    const inBorder = d < bt - 1 || (d === bt - 1 && n < 0.8) || (d === bt && n < 0.22 && !street);
+    const inBorder = d < bt - 1 || (d === bt - 1 && (n < 0.8 || wide)) || (d === bt && n < 0.22 && !street);
     if (!inBorder || b.keep[k]) continue;
     const gt = borderTile[st.border];
     if (gt && GI[gt] !== GI[st.base]) { b.ground[k] = GI[gt]; b.liquid[k] = 1; continue; }
@@ -412,6 +413,12 @@ export function buildScene(g: GameState, regionId: string): LocalScene {
     b.put(s, x, y);
   }
 
+  // 崖壁：只有最靠内（下方不是崖）的一格露出崖面，其余画崖顶
+  if (st.border === 'cliff') {
+    const isCliff = new Uint8Array(W * H);
+    for (const o of b.objects) if (o.sprite === 'cliff') isCliff[b.i(o.x, o.y)] = 1;
+    for (const o of b.objects) if (o.sprite === 'cliff' && o.y + 1 < H && isCliff[b.i(o.x, o.y + 1)]) o.sprite = 'cliff_top';
+  }
   // ── 中轴两侧的灯柱 / 石灯 / 接引石柱 ──
   if (st.lamp && (street || reg.type === 'road')) for (let y = topY + 1; y < H - 3; y++) {
     if ((y - topY) % 4 !== 1) continue;
@@ -431,7 +438,7 @@ export function buildScene(g: GameState, regionId: string): LocalScene {
     // 紧邻道路的格子少放阻挡物，保持通行宽度
     const nearPath = b.path[b.i(x, y + 1)] || b.path[b.i(x, y - 1)] || b.path[b.i(x - 1, y)] || b.path[b.i(x + 1, y)];
     for (const [s, p0] of st.solid) {
-      const p = nearPath ? p0 * 0.35 : p0;
+      const p = nearPath ? (/leaf|peach|spirit|boulder/.test(s) ? 0 : p0 * 0.35) : p0;
       if (v < p) { const [fw, fh] = dims(s); if (fw === 1 && fh === 1) b.put(s, x, y); else if (b.areaFree(x, y, fw, fh) && x + fw < W - 1) b.put(s, x, y); done = true; break; }
       v -= p;
     }

@@ -70,14 +70,14 @@ export const xpNeed = (realm: number, stage: number) => Math.round(baseXpRate(re
 export const wealthAt = (realm: number) => Math.round(20 * Math.pow(3.2, Math.max(0, realm - 1)));
 
 export const WORLDS: WorldDef[] = [
-  { id: 0, name: '凡人界', desc: '灵气稀薄的红尘俗世，王朝更替，武林纷争。修士在此如凤毛麟角。', qi: 0.55, capRealm: R.zhuji, enterRealm: 0, enterDesc: '生于斯长于斯。', map: 'map_0', hue: 150 },
-  { id: 1, name: '修真界', desc: '宗门林立的玄黄大陆，正魔对峙千年，灵脉、秘境与机缘遍布四方。', qi: 1, capRealm: R.huashen, enterRealm: R.lianqi, enterDesc: '炼气后期以上，经渡仙台跨界传送。', map: 'map_1', hue: 200 },
-  { id: 2, name: '灵界', desc: '灵气化雾的上界，上古大族与圣地盘踞，妖域辽阔无边。', qi: 2.2, capRealm: R.dujie, enterRealm: R.huashen, enterDesc: '化神以上，穿越虚空裂缝。', map: 'map_2', hue: 265 },
-  { id: 3, name: '仙界', desc: '仙灵之气充盈的仙域，仙宫与魔庭争夺仙源，古仙陵寝深埋秘辛。', qi: 5, capRealm: R.jinxian, enterRealm: R.renxian, enterDesc: '渡过九重仙劫，飞升而至。', map: 'map_3', hue: 45 },
-  { id: 4, name: '神域', desc: '远古神祇陨落之地，法则显化为山川，神庭残部仍在此发号施令。', qi: 11, capRealm: R.xianjun, enterRealm: R.jinxian, enterDesc: '金仙以上，持神域令叩开神域之门。', map: 'map_3', hue: 20 },
-  { id: 5, name: '混沌界', desc: '天地未分的混沌海，混沌之气既是至宝也是剧毒，帝者陵墓沉浮其中。', qi: 24, capRealm: R.zhundi, enterRealm: R.xianjun, enterDesc: '仙君以上，以法则护身横渡混沌之门。', map: 'map_2', hue: 300 },
-  { id: 6, name: '诸天万界', desc: '万界交汇的古路，无数纪元的强者在此留下脚印，也留下尸骨。', qi: 50, capRealm: R.daozu, enterRealm: R.zhundi, enterDesc: '准帝以上，踏上诸天古路。', map: 'map_1', hue: 230 },
-  { id: 7, name: '原初之地', desc: '大道的源头，一切法则诞生与归寂之处。', qi: 120, capRealm: R.chaotuo, enterRealm: R.daozu, enterDesc: '道祖以上，推开原初之门。', map: 'map_0', hue: 0 },
+  { id: 0, name: '凡人界', desc: '灵气稀薄的红尘俗世，王朝更替，武林纷争。修士在此如凤毛麟角。', qi: 0.55, capRealm: R.zhuji, enterRealm: 0, enterDesc: '生于斯长于斯。', map: 'worldmap_0', hue: 150 },
+  { id: 1, name: '修真界', desc: '宗门林立的玄黄大陆，正魔对峙千年，灵脉、秘境与机缘遍布四方。', qi: 1, capRealm: R.huashen, enterRealm: R.lianqi, enterDesc: '炼气后期以上，经渡仙台跨界传送。', map: 'worldmap_1', hue: 200 },
+  { id: 2, name: '灵界', desc: '灵气化雾的上界，上古大族与圣地盘踞，妖域辽阔无边。', qi: 2.2, capRealm: R.dujie, enterRealm: R.huashen, enterDesc: '化神以上，穿越虚空裂缝。', map: 'worldmap_2', hue: 265 },
+  { id: 3, name: '仙界', desc: '仙灵之气充盈的仙域，仙宫与魔庭争夺仙源，古仙陵寝深埋秘辛。', qi: 5, capRealm: R.jinxian, enterRealm: R.renxian, enterDesc: '渡过九重仙劫，飞升而至。', map: 'worldmap_3', hue: 45 },
+  { id: 4, name: '神域', desc: '远古神祇陨落之地，法则显化为山川，神庭残部仍在此发号施令。', qi: 11, capRealm: R.xianjun, enterRealm: R.jinxian, enterDesc: '金仙以上，持神域令叩开神域之门。', map: 'worldmap_4', hue: 20 },
+  { id: 5, name: '混沌界', desc: '天地未分的混沌海，混沌之气既是至宝也是剧毒，帝者陵墓沉浮其中。', qi: 24, capRealm: R.zhundi, enterRealm: R.xianjun, enterDesc: '仙君以上，以法则护身横渡混沌之门。', map: 'worldmap_5', hue: 300 },
+  { id: 6, name: '诸天万界', desc: '万界交汇的古路，无数纪元的强者在此留下脚印，也留下尸骨。', qi: 50, capRealm: R.daozu, enterRealm: R.zhundi, enterDesc: '准帝以上，踏上诸天古路。', map: 'worldmap_6', hue: 230 },
+  { id: 7, name: '原初之地', desc: '大道的源头，一切法则诞生与归寂之处。', qi: 120, capRealm: R.chaotuo, enterRealm: R.daozu, enterDesc: '道祖以上，推开原初之门。', map: 'worldmap_7', hue: 0 },
 ];
 /** 功法/法宝品阶名 */
 export const GRADE_NAMES = ['', '凡阶', '黄阶', '玄阶', '地阶', '天阶', '灵阶', '圣阶', '仙阶', '帝阶', '道阶'];

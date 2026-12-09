@@ -98,6 +98,13 @@ function cliff() {
   for (let x = 0; x < 32; x++) { let y = 0; while (y < 48 && !im.a(x, y)) y++; if (y > 0) im.set(x, y - 1, 'ink0'); }
   return im;
 }
+function cliffTop() { // 崖顶（整格，四向无缝）
+  const im = new Img(32, 32), r = rng(43);
+  im.each((x, y) => im.set(x, y, bayer(x, y) < 0.22 ? 'gry3' : 'gry2'));
+  for (let i = 0; i < 6; i++) { let x = Math.floor(r() * 32), y = Math.floor(r() * 32); for (let k = 0; k < 5; k++) { im.set(x % 32, y % 32, 'gry1'); x += 1; y += r() < 0.5 ? 1 : 0; } }
+  for (let i = 0; i < 5; i++) { const x = Math.floor(r() * 30), y = Math.floor(r() * 30); im.set(x, y, 'gry4'); im.set(x + 1, y, 'gry4'); im.set(x, y + 1, 'gry1'); }
+  return im;
+}
 function shard(im, x, y, h, w, ramp) { // 底部中心 (x,y)，高 h 的晶簇
   im.poly([[x - w, y], [x - w, y - h * 0.55], [x, y - h], [x + w, y - h * 0.5], [x + w, y]], ramp[3]);
   im.poly([[x - w, y], [x - w, y - h * 0.55], [x, y - h], [x, y]], ramp[4]); im.line(x, y - h, x, y, ramp[5]); im.line(x + w, y - h * 0.5, x + w, y, ramp[2]);
@@ -392,7 +399,7 @@ export function drawProps() {
   add('broadleaf_winter', broadleaf(R.grn, { bare: 1, snow: 1 })); add('broadleaf_dark', broadleaf(dark), { sway: 1 });
   add('peach', broadleaf(pink, { dots: 'sk4' }), { sway: 1 }); add('spirit_tree', broadleaf(R.tea, { dots: 'gol5' }), { sway: 1, light: [24, 22] });
   add('bamboo', bamboo(), { sway: 1 }); add('dead', deadTree('brn1', 'brn2')); add('dead_grey', deadTree('ink4', 'gry2'));
-  add('rock', rock()); add('boulder', boulder(), { foot: [2, 1] }); add('cliff', cliff()); add('stalagmite', stalagmite()); add('meteor', meteor()); add('spike', spike());
+  add('rock', rock()); add('boulder', boulder(), { foot: [2, 1] }); add('cliff', cliff()); add('cliff_top', cliffTop()); add('stalagmite', stalagmite()); add('meteor', meteor()); add('spike', spike());
   add('ore', ore(R.tea, '#7fe0d0'), { light: [16, 14] }); add('ore_pur', ore(R.pur, '#b58cff'), { light: [16, 14] }); add('ore_gol', ore(R.gol, '#f3dc9a'), { light: [16, 14] });
   add('herb', herb('tea4', 'tea5'), { light: [16, 9] }); add('herb_red', herb('red4', 'gol5'), { light: [16, 9] }); add('herb_pur', herb('pur4', 'pur5'), { light: [16, 9] });
   add('bush', bush()); add('bush_flower', bush('red5'));

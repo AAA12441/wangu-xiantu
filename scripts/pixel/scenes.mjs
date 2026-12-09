@@ -1,8 +1,7 @@
 // 场景 300×200、全屏背景 240×360、世界地图 200×260
 import { Img, R, P, hex, outline, sphereShade, dith, bayer, rng, noise2, lerp } from './lib.mjs';
-import { LOCS } from '../../src/data.ts';
 // 地点附近抬升为陆地，保证游戏中的地点不落在海里（地点坐标 0–100 × 0–130，地图 ×2）
-const landBump = (tier, x, y) => LOCS.filter(l => l.tier === tier).reduce((s, l) => s + Math.exp(-((x - l.x * 2) ** 2 + (y - l.y * 2) ** 2) / 900) * 0.35, 0);
+const landBump = () => 0; // 旧版大地图专用，已停用
 
 // ---------- 通用构件 ----------
 const sky = (g, ramp, y0 = 0, y1 = g.h, rev = false) => { for (let y = y0; y < y1; y++) for (let x = 0; x < g.w; x++) { const t = (y - y0) / (y1 - y0); g.set(x, y, dith(ramp, rev ? 1 - t : t, x, y)); } };
@@ -181,5 +180,5 @@ const solid = f => () => { const g = f(); for (let x = 0; x < g.w; x++) for (let
 export const ASSETS = {};
 for (const k in SC) ASSETS['scene_' + k] = solid(SC[k]);
 for (const k in BG) ASSETS[k] = solid(BG[k]);
-for (const k in MAP) ASSETS[k] = MAP[k];
+// 旧版大地图 map_0..3 已由 worldmap_* 取代，不再输出
 void P; void hex; void sphereShade;

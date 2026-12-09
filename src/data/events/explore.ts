@@ -14,13 +14,13 @@ export const EXPLORE_EVENTS: EventDef[] = [
     choices: [
       c('倾尽丹药，为其护法疗伤', [
         o(5, '你守了整整一月，{npc}终于睁眼，深深看了你一眼：「这份因果，老夫记下了。」言罢化作一道遁光远去。',
-          [days(30), npc('heal'), rel({ favor: 45, trust: 30, debt: 60 }), karma(8), mood(5), later('ka_saved_repay', 3, 12)], { karma: 0.01 }),
+          [days(30), npc('heal'), rel({ favor: 45, trust: 30, debt: 60 }), karma(8), mood(5), later('ka_saved_repay', 3, 12)], { karma: 0.2 }),
         o(2, '伤势稳住后，{npc}随手丢下一枚玉简作谢礼，眼神却在你身上多停了一瞬，像在掂量什么。你说不清那是感激还是别的。',
           [days(30), npc('heal'), rel({ favor: 15, debt: 30 }), karma(6), tech(), later('ka_saved_betray', 2, 8)], { luck: -0.01 }),
         o(2, '疗伤至半，追杀{npc}的仇家循迹而至。对方只当你是同党，二话不说便下了杀手。',
           [days(12), fight('human', 3, 'elite',
             [npc('heal'), rel({ favor: 60, trust: 40, debt: 90 }), karma(10), loot('human'), later('ka_saved_repay', 2, 8)],
-            [inj(45), ls(-0.3), npc('kill'), mood(-10)], { title: '护法之战' })], { power: -0.05 }),
+            [inj(45), ls(-0.3), npc('kill'), mood(-10)], { title: '护法之战' })], { power: -0.3 }),
       ], { hint: '耗时一月，且不知追杀他的人身在何处' }),
       c('不沾因果，转身离开', [
         o(6, '你绕开山谷继续赶路。修行路上，自保从来不是罪过——只是那双浑浊的眼睛，偶尔还会在入定时浮现。', [mood(-3)]),
@@ -73,7 +73,7 @@ export const EXPLORE_EVENTS: EventDef[] = [
       c('拓印一份，原物封回石匣', [
         o(5, '你将石匣重新封好推回壁中。后来者若有缘，自会再见到它。拓本虽失了神韵，根基倒还完整。',
           [tech(), karma(5), mood(4)]),
-        o(2, '封匣之时，匣底暗格弹开，里面是留给「取之有度者」的一份薄礼。', [tech(), karma(5), loot('pill', 2), ls(0.15)], { karma: 0.02 }),
+        o(2, '封匣之时，匣底暗格弹开，里面是留给「取之有度者」的一份薄礼。', [tech(), karma(5), loot('pill', 2), ls(0.15)], { karma: 0.4 }),
       ]),
     ],
   },
@@ -84,7 +84,7 @@ export const EXPLORE_EVENTS: EventDef[] = [
     choices: [
       c('恭敬叩首，只取案上之物', [
         o(6, '三叩之后，石案上的禁制如水波散去。一只玉瓶、一枚玉简，是前辈留给后人的善意。', [loot('pill', 2), tech(), karma(3)]),
-        o(2, '第三个头磕下去时，地砖微微一沉，一缕残念拂过你的识海：「不贪，可传。」', [loot('legacy'), ins(10), karma(3)], { heart: 0.02, karma: 0.01 }),
+        o(2, '第三个头磕下去时，地砖微微一沉，一缕残念拂过你的识海：「不贪，可传。」', [loot('legacy'), ins(10), karma(3)], { heart: 0.02, karma: 0.2 }),
       ]),
       c('搜刮一空，连锈剑也带走', [
         o(3, '锈剑入手极沉，剑鞘内竟藏着一截未朽的剑胎。洞府里凡是能搬的你都搬了。', [loot('chest', 2), equip({ slot: 'weapon' }), karma(-6)], { luck: 0.02 }),
@@ -98,7 +98,7 @@ export const EXPLORE_EVENTS: EventDef[] = [
       ], { req: { path: 'formation' }, hint: '需通阵道' }),
       c('为前辈收敛遗骨，封门离去', [
         o(5, '你将枯骨葬于洞外向阳处，立了块无字碑。下山时心头一片澄明。', [days(2), karma(8), mood(10), ins(6)]),
-        o(1, '敛骨之时，一枚指骨上的戒指自行滑落在你掌心，怎么也放不回去。', [days(2), karma(8), mood(10), equip({ slot: 'storage' })], { karma: 0.02, luck: 0.02 }),
+        o(1, '敛骨之时，一枚指骨上的戒指自行滑落在你掌心，怎么也放不回去。', [days(2), karma(8), mood(10), equip({ slot: 'storage' })], { karma: 0.4, luck: 0.02 }),
       ]),
     ],
   },
@@ -108,7 +108,7 @@ export const EXPLORE_EVENTS: EventDef[] = [
     when: ['explore', 'travel'], cond: { realmMin: 4 }, w: 6, cd: 1080, npc: 'new', npcRealmOff: 0,
     choices: [
       c('废话少说，手底下见真章', [
-        o(1, '', [fight('npc', 1, 'elite',
+        o(1, '你不再多言，灵力已在掌中凝聚。{npc}叹了口气：「敬酒不吃。」', [fight('npc', 1, 'elite',
           [npc('kill'), loot('human', 2), ls(0.3), rep('fame', 3), later('ka_kin_revenge', 2, 8, false)],
           [inj(40), ls(-0.5), mood(-8)], { title: '劫道者' })]),
       ], { hint: '对方有备而来' }),
@@ -135,7 +135,7 @@ export const EXPLORE_EVENTS: EventDef[] = [
     when: ['explore'], cond: { realmMin: 3, regionTypes: ['forest', 'mountain', 'island', 'forbidden'] }, w: 8, cd: 540, art: 'scene_forest',
     choices: [
       c('斩杀妖兽，名正言顺取药', [
-        o(1, '', [fight('snake', 2, 'elite', [loot('herb', 3, 2), loot('core')], [inj(35)], { title: '守药妖蟒' })]),
+        o(1, '你祭出法器，直取岩石上的妖兽。它尾尖一顿，睁开了竖瞳。', [fight('snake', 2, 'elite', [loot('herb', 3, 2), loot('core')], [inj(35)], { title: '守药妖蟒' })]),
       ], { hint: '守药妖兽通常强于同地带的同类' }),
       c('以饵食声东击西，引开它', [
         o(4, '妖兽追着饵食窜入林中。你摘下灵药，在它回头之前已在十里开外。', [loot('herb', 2, 2), item('pill_qi1', -1)], { wu: 0.02 }),
@@ -157,8 +157,8 @@ export const EXPLORE_EVENTS: EventDef[] = [
     when: ['explore'], cond: { realmMin: 4, regionTypes: ['ruin', 'forbidden', 'tomb', 'battlefield'] }, w: 6, cd: 1080, art: 'scene_ruin',
     choices: [
       c('以力破巧，轰击阵壁', [
-        o(3, '阵法年久失修，被你硬生生砸开一道缺口。阵基里嵌着的灵石还剩些残余。', [ls(0.2), loot('ore')], { power: 0.08 }),
-        o(4, '每一击都被原样弹回。等阵法灵力自行耗尽，你已遍体鳞伤。', [inj(30), days(4)], { power: -0.06 }),
+        o(3, '阵法年久失修，被你硬生生砸开一道缺口。阵基里嵌着的灵石还剩些残余。', [ls(0.2), loot('ore')], { power: 0.5 }),
+        o(4, '每一击都被原样弹回。等阵法灵力自行耗尽，你已遍体鳞伤。', [inj(30), days(4)], { power: -0.4 }),
       ], { hint: '古阵多有反震之能' }),
       c('静心推演生门所在', [
         o(4, '雾中的光纹渐渐在你眼里有了次序。七步之后，你站在了阵眼上，顺手收走了镇阵之物。', [days(3), loot('treasure'), ins(8), path('formation', 1)], { wu: 0.03, soul: 0.01 }),
@@ -186,7 +186,7 @@ export const EXPLORE_EVENTS: EventDef[] = [
         o(4, '你在幻境中沉沦了不知多久，醒来时冷汗浸透衣衫，心底多了一道影子。', [demon(15), mood(-10), days(10)], { heart: -0.03 }),
       ], { hint: '道心不坚者会种下心魔' }),
       c('入「力」灯：与守殿之灵一战', [
-        o(1, '', [fight('golem', 3, 'boss',
+        o(1, '你踏入灯影，一尊丈许高的石像自殿壁中走了出来。', [fight('golem', 3, 'boss',
           [loot('legacy'), tech({ kind: 'legacy' }), rep('fame', 5), hist('{name}于古殿中击败守殿之灵，得一脉传承。')],
           [inj(50), found(-2)], { title: '守殿之灵' })]),
       ], { hint: '守殿之灵远强于你，败则伤及道基' }),
@@ -206,7 +206,7 @@ export const EXPLORE_EVENTS: EventDef[] = [
     when: ['explore', 'secret'], cond: { realmMin: 4 }, w: 5, cd: 1440, npc: 'new', npcRealmOff: 0,
     choices: [
       c('「久闻大名，请赐教。」', [
-        o(1, '', [fight('npc', 1, 'elite',
+        o(1, '{npc}眼中一亮，抬手作了个「请」的姿势。', [fight('npc', 1, 'elite',
           [rep('fame', 8), ins(10), rel({ favor: 10, trust: 10 }), later('ka_rival_again', 3, 10)],
           [inj(20), ins(6), mood(-5), rel({ favor: 5 }), later('ka_rival_again', 3, 10)], { title: '天骄之争' })]),
       ], { hint: '天骄的战力不可以常理度之' }),
@@ -241,7 +241,7 @@ export const EXPLORE_EVENTS: EventDef[] = [
       ], { hint: '那或许是镇压之物，极度危险' }),
       c('以自身灵力修补锁链上的符文', [
         o(5, '你耗去大半修为温养符文，断链重新亮起微光。冥冥之中，似有一份功德落在身上。', [days(15), xp(-60), karma(15), ins(12), rep('righteous', 6)]),
-        o(2, '符文补全的刹那，布下封印的那位留在链中的一缕剑意认可了你。', [days(15), xp(-60), karma(15), tech({ kind: 'divine' })], { karma: 0.02, wu: 0.02 }),
+        o(2, '符文补全的刹那，布下封印的那位留在链中的一缕剑意认可了你。', [days(15), xp(-60), karma(15), tech({ kind: 'divine' })], { karma: 0.4, wu: 0.02 }),
       ], { hint: '损耗自身修为' }),
       c('屏息后退，当作从未来过', [
         o(1, '你一步一步退出地宫，用碎石堵死了入口。有些东西不该由你来决定。', [mood(-3), ins(4)]),
@@ -323,7 +323,7 @@ export const EXPLORE_EVENTS: EventDef[] = [
       ]),
       c('先将枯骨入土为安', [
         o(5, '你用柴刀刨了个浅坑。捧起头骨时，一枚乌黑的铁牌从颈骨间掉了出来，背面刻着「升仙」二字。',
-          [days(1), karma(5), tech({ grade: 1, kind: 'main' }), item('token_shengxian', 1), flag('knows_qi')], { karma: 0.02, luck: 0.01 }),
+          [days(1), karma(5), tech({ grade: 1, kind: 'main' }), item('token_shengxian', 1), flag('knows_qi')], { karma: 0.4, luck: 0.01 }),
         o(4, '你葬了他，取了薄册，对着土堆磕了个头。雨停了。', [days(1), karma(5), tech({ grade: 1, kind: 'main' }), flag('knows_qi')]),
       ]),
       c('死人的东西晦气，等雨停就走', [
@@ -376,7 +376,7 @@ export const EXPLORE_EVENTS: EventDef[] = [
     when: ['explore', 'travel'], cond: { realmMax: 4, regionTypes: ['road', 'forest', 'mountain'] }, w: 7, cd: 540,
     choices: [
       c('拔刀', [
-        o(1, '', [fight('human', -1, 'normal',
+        o(1, '你的刀出鞘半寸，对面便已一拥而上。', [fight('human', -1, 'normal',
           [ls(0.4), loot('human'), rep('fame', 2), karma(2)],
           [inj(30), ls(-0.6)], { title: '山贼', n: 3 })]),
       ], { hint: '对方人多' }),

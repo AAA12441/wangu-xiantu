@@ -1,20 +1,19 @@
 {
   "name": "wangu-xiantu",
   "private": true,
-  "version": "0.2.0",
+  "version": "1.0.0-alpha.1",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "assets": "node scripts/assets.mjs",
-    "assets:spec": "node scripts/asset-spec.mjs",
-    "assets:pixel": "node scripts/pixel/index.mjs",
-    "assets:check": "node scripts/check-assets.mjs",
-    "assets:gen": "node scripts/gen-images.mjs",
-    "assets:keyout": "node scripts/keyout.mjs",
-    "build": "node scripts/assets.mjs && tsc --noEmit && vite build",
+    "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "icons": "node scripts/icons.mjs"
+    "e2e": "node tests/e2e/smoke.mjs",
+    "assets:generate": "node scripts/generate-assets/index.mjs",
+    "assets:registry": "node scripts/generate-assets/registry.mjs && node scripts/generate-assets/manifest.mjs",
+    "assets:validate": "node scripts/generate-assets/validate.mjs",
+    "assets:import": "node scripts/generate-assets/import.mjs",
+    "icons": "node scripts/pwa-icons.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",

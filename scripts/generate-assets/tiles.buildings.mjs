@@ -304,7 +304,7 @@ export function drawBuildings() {
   }
   const mound = (im, cx, cy, rx, ry, ramp) => { im.ellipse(cx, cy, rx, ry, (x, y) => (y > cy + 2 ? null : sphereShade(cx, cy, Math.max(rx, ry), ramp, 2, -0.6, -0.7, 3)(x, y))); };
   for (let t = 1; t <= 3; t++) { // 矿洞口
-    const im = new Img(64, 64), lights = [], rk = ['ink2', 'ink4', 'gry1', 'gry2', 'gry3', 'gry4'];
+    const im = new Img(64, 64), lights = [], rk = ['ink4', 'gry1', 'gry2', 'gry3', 'gry4', 'gry5'];
     mound(im, 32, 58, 30, 50, rk); im.rect(2, 56, 60, 5, 'gry1');
     for (let k = 0; k < 10; k++) { const x = 8 + (k * 17) % 48, y = 16 + (k * 11) % 26; if (im.a(x, y)) { im.line(x, y, x + 3, y + 4, 'ink3'); im.set(x - 1, y, 'gry3'); } }
     im.rect(22, 30, 20, 30, 'ink0'); im.ellipse(32, 31, 10, 6, 'ink0'); im.rect(25, 46, 14, 14, 'ink1');

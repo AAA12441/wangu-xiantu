@@ -10,7 +10,7 @@ import { genSecretName, genTreasureName } from '../../data/names';
 import { ri, rf, chance, pick, wpick, clamp } from '../../core/rng';
 import { DAYS_YEAR } from '../../core/time';
 import { fmt } from '../../core/fmt';
-import { simOf, stat, curDay, aliveNpcs, localNpcs, note, addHistory, npcBio, quietLevel } from './history';
+import { simOf, stat, curDay, aliveNpcs, localNpcs, worldPop, note, addHistory, npcBio, quietLevel } from './history';
 import { pressCat } from './economy';
 import { killNpc, npcPower, spawnGenius, spawnHiddenMaster, worldOfNpc } from './npc';
 import { canFoundSect, foundSect } from './sects';
@@ -140,6 +140,8 @@ export function startEvent(g: GameState, kind: string, opt: EventOpt = {}): Acti
   let world = opt.region && REGION[opt.region] ? REGION[opt.region].world : opt.world;
   if (world === undefined) world = wpick(g, WORLDS, x => CFG.world.pop[x.id] ?? 1).id;
   let region = opt.region;
+  // 会凭空添人的事件只发生在尚有余地的世界
+  if ((kind === 'genius' || kind === 'master' || (kind === 'new_power' && !opt.sect)) && worldPop(g, world) >= CFG.world.pop[world]) return undefined;
   const ev: ActiveWorldEvent = { id: w.nextEventId++, kind, name: K.name, world, start: day, until: day + 360, data: {} };
   const data = ev.data!;
   const wn = WORLDS[world].name;
@@ -379,7 +381,7 @@ function localRisk(g: GameState, ev: ActiveWorldEvent, months: number, rate: num
   const p = 1 - Math.exp(-Math.min(months, 24) * rate);
   for (const n of localNpcs(g, ev.region).slice()) {
     if (!n.alive) continue;
-    if (chance(g, p)) { ev.data!.dead = (Number(ev.data!.dead) || 0) + 1; killNpc(g, n, cause); }
+    if (chance(g, p / (1 + n.realm / 4))) { ev.data!.dead = (Number(ev.data!.dead) || 0) + 1; killNpc(g, n, cause); }
     else if (chance(g, p * 2)) n.fame += 2;
   }
 }

@@ -99,8 +99,7 @@
 .bv-panel { width: 100%; max-width: 380px; padding: 14px 14px 12px; background: var(--ink2); border: 2px solid var(--gold3); box-shadow: 0 0 0 2px var(--ink0), inset 0 0 0 2px var(--ink3), 6px 6px 0 rgba(5, 8, 10, 0.55); }
 .bv-panel h2 { margin: 0 0 10px; text-align: center; font-size: 18px; color: var(--gold); letter-spacing: 2px; }
 .bv-vs { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; }
-.bv-vs-mid { width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; background: var(--red2); border: 2px solid var(--red); color: #fff; font-weight: 800; transform: rotate(45deg); }
-.bv-vs-mid::first-letter { display: inline-block; }
+.bv-vs-mid { width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; background: var(--red2); border: 2px solid var(--red); color: #fff; font-weight: 800; }
 .bv-side { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .bv-side.s1 { text-align: right; }
 .bv-side-row { padding: 5px 7px; background: var(--ink3); border-left: 3px solid var(--tea); min-width: 0; }

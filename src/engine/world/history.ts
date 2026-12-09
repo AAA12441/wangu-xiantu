@@ -2,6 +2,7 @@
 // 其余世界模块都依赖这里，这里不依赖它们。
 import type { GameState, HistoryEntry, NPC, WorldState } from '../../core/types';
 import { CFG } from '../../data/config';
+import { REGION } from '../../data/regions';
 
 /** 世界模拟的簿记（随存档保存在 world.sim 上；types.ts 只读，所以类型放在这里） */
 export interface SimState {
@@ -12,6 +13,7 @@ export interface SimState {
   /** 开局时的灵石总量与人均富裕度（防通胀基准） */ baseMoney: number; baseRatio: number; ratio: number;
   /** 上次看到的玩家所在地 */ ploc: string;
   /** 新宗门编号 */ nextSect: number;
+  /** 上次清理已故者时的累计死亡数 */ purged?: number;
   /** 统计计数（突破、飞升、结缘、战争……），供测试与界面使用 */ stat: Record<string, number>;
 }
 export type WorldX = WorldState & { sim: SimState };
@@ -42,23 +44,45 @@ export function setNow(day: number | null, quiet = 0): void { NOW = day; QUIET =
 export function curDay(g: GameState): number { return NOW ?? g.day; }
 export const quietLevel = () => QUIET;
 
-// ── 运行时缓存（不进存档）：存活名单与地区索引 ──
-interface Cache { alive: NPC[]; byRegion: Map<string, NPC[]> | null; nextId: number; dirty: boolean }
+// ── 运行时缓存（不进存档）：存活名单、地区索引、各界人数；增量维护 ──
+interface Cache { alive: NPC[]; byRegion: Map<string, NPC[]> | null; counts: number[]; nextId: number; dirty: boolean }
 const CACHE = new WeakMap<WorldState, Cache>();
+const worldIdx = (loc: string) => REGION[loc]?.world ?? 0;
 function cacheOf(g: GameState): Cache {
   let c = CACHE.get(g.world);
-  if (!c) { c = { alive: [], byRegion: null, nextId: -1, dirty: true }; CACHE.set(g.world, c); }
+  if (!c) { c = { alive: [], byRegion: null, counts: [], nextId: -1, dirty: true }; CACHE.set(g.world, c); }
   if (c.dirty || c.nextId !== g.world.nextId) {
-    c.alive = [];
+    c.alive = []; c.counts = [0, 0, 0, 0, 0, 0, 0, 0];
     const npcs = g.world.npcs;
-    for (const k in npcs) { const n = npcs[k]; if (n.alive) c.alive.push(n); }
+    for (const k in npcs) {
+      const n = npcs[k];
+      if (n.alive) { c.alive.push(n); c.counts[worldIdx(n.loc)]++; }
+    }
     c.byRegion = null; c.nextId = g.world.nextId; c.dirty = false;
   }
   return c;
 }
-/** 存活 NPC（按 id 升序）。不要修改返回的数组。 */
+/** 存活 NPC（按 id 升序）。不要修改返回的数组；遍历时若会增删 NPC 请先复制。 */
 export function aliveNpcs(g: GameState): NPC[] { return cacheOf(g).alive; }
 export function markDirty(g: GameState): void { const c = CACHE.get(g.world); if (c) c.dirty = true; }
+/** 某界在世人数 */
+export function worldPop(g: GameState, world: number): number { return cacheOf(g).counts[world] ?? 0; }
+/** 新 NPC 已写入 world.npcs 且 nextId 已自增后调用 */
+export function onSpawn(g: GameState, n: NPC): void {
+  const c = CACHE.get(g.world);
+  if (!c || c.dirty || c.nextId !== n.id) { markDirty(g); return; }
+  c.alive.push(n); c.counts[worldIdx(n.loc)]++; c.nextId = g.world.nextId;
+  if (c.byRegion) { const a = c.byRegion.get(n.loc); if (a) a.push(n); else c.byRegion.set(n.loc, [n]); }
+}
+/** NPC 的 alive 置为 false 后调用 */
+export function onDeath(g: GameState, n: NPC): void {
+  const c = CACHE.get(g.world);
+  if (!c || c.dirty || c.nextId !== g.world.nextId) { markDirty(g); return; }
+  const i = c.alive.indexOf(n);
+  if (i < 0) return;
+  c.alive.splice(i, 1); c.counts[worldIdx(n.loc)]--;
+  if (c.byRegion) { const a = c.byRegion.get(n.loc); if (a) { const j = a.indexOf(n); if (j >= 0) a.splice(j, 1); } }
+}
 function regionIndex(g: GameState): Map<string, NPC[]> {
   const c = cacheOf(g);
   if (!c.byRegion) {
@@ -69,7 +93,7 @@ function regionIndex(g: GameState): Map<string, NPC[]> {
   return c.byRegion;
 }
 const EMPTY: NPC[] = [];
-/** 某地的存活 NPC（内部用，返回索引中的数组，勿修改） */
+/** 某地的存活 NPC（内部用，返回索引中的数组，勿修改；遍历时若会增删 NPC 请先复制） */
 export function localNpcs(g: GameState, region: string): NPC[] {
   return regionIndex(g).get(region) ?? EMPTY;
 }
@@ -77,10 +101,13 @@ export function localNpcs(g: GameState, region: string): NPC[] {
 export function moveNpc(g: GameState, n: NPC, to: string): void {
   if (n.loc === to) return;
   const c = cacheOf(g);
-  if (c.byRegion && n.alive) {
-    const a = c.byRegion.get(n.loc);
-    if (a) { const i = a.indexOf(n); if (i >= 0) a.splice(i, 1); }
-    const b = c.byRegion.get(to); if (b) b.push(n); else c.byRegion.set(to, [n]);
+  if (n.alive) {
+    if (c.byRegion) {
+      const a = c.byRegion.get(n.loc);
+      if (a) { const i = a.indexOf(n); if (i >= 0) a.splice(i, 1); }
+      const b = c.byRegion.get(to); if (b) b.push(n); else c.byRegion.set(to, [n]);
+    }
+    c.counts[worldIdx(n.loc)]--; c.counts[worldIdx(to)]++;
   }
   n.loc = to;
 }
@@ -104,15 +131,19 @@ export function addHistory(g: GameState, e: Omit<HistoryEntry, 'day'> & { day?: 
     if (w.news.length > CFG.save.newsMax) w.news.splice(0, w.news.length - CFG.save.newsMax);
   }
 }
+/** 一次裁掉一小批（摊薄开销）：优先丢最早的琐事；大事超过七成时改丢最早的大事 */
 function trimHistory(h: HistoryEntry[], max: number): void {
   let majors = 0;
   for (const x of h) if (x.major) majors++;
-  // 大事最多占七成，其余位置留给近年的琐事
   const dropMajor = majors > max * 0.7;
+  let drop = Math.min(h.length - max + 24, dropMajor ? majors : h.length - majors);
+  let j = 0;
   for (let i = 0; i < h.length; i++) {
-    if (!!h[i].major === dropMajor) { h.splice(i, 1); return; }
+    if (drop > 0 && !!h[i].major === dropMajor) { drop--; continue; }
+    h[j++] = h[i];
   }
-  h.shift();
+  h.length = j;
+  if (h.length > max) h.splice(0, h.length - max);
 }
 /** 模拟内部使用：大跨度快进时按静默程度略去琐事 */
 export function note(g: GameState, e: Omit<HistoryEntry, 'day'> & { day?: number }, keep = 0.3): void {

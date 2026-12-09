@@ -19,7 +19,9 @@ export type { RankBoard, RankEntry } from './rankings';
 export { WORLD_EVENT_KINDS, ERAS, eraCultMul, regionQi, regionDanger, favoredElem, startEvent } from './events';
 
 /** 大跨度快进时，把整段时间切成至多这么多步；每步里每个 NPC 只做一次统计式结算 */
-const MAX_CHUNKS = 400;
+const MAX_CHUNKS = 300;
+/** 不足一月的推进一步到位；更长的按月切分，直到触及步数上限 */
+const MIN_CHUNK = 30;
 const MONTH = 30;
 
 /**
@@ -43,7 +45,7 @@ export function tickWorld(g: GameState, dt: number): void {
       if (t < sim.due) sim.due = t;
     }
   }
-  const chunk = Math.max(1, Math.ceil(span / MAX_CHUNKS));
+  const chunk = Math.max(Math.min(span, MIN_CHUNK), Math.ceil(span / MAX_CHUNKS));
   const quiet = chunk >= 1800 ? 2 : chunk >= 180 ? 1 : 0;
   try {
     while (sim.day < target) {
@@ -54,8 +56,6 @@ export function tickWorld(g: GameState, dt: number): void {
   } finally {
     setNow(null);
   }
-  const ls = g.world.lastSim;
-  for (let i = 0; i < ls.length; i++) ls[i] = sim.day;
 }
 
 function stepWorld(g: GameState, day: number, quiet: number): void {
@@ -68,7 +68,7 @@ function stepWorld(g: GameState, day: number, quiet: number): void {
   if (day >= sim.sect + MONTH) { tickSects(g, day, day - sim.sect); sim.sect = day; }
   if (day >= sim.pop + MONTH) {
     maintainPopulation(g, day, day - sim.pop);
-    if (Math.floor(day / 360) !== Math.floor(sim.pop / 360)) pruneRefs(g);
+    if (Math.floor(day / 1800) !== Math.floor(sim.pop / 1800)) pruneRefs(g);
     sim.pop = day;
   }
   if (day >= sim.mkt + MONTH) { census(g); tickMarkets(g, day, day - sim.mkt); sim.mkt = day; }

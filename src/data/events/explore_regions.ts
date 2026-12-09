@@ -282,8 +282,8 @@ export const EXPLORE_REGION_EVENTS: EventDef[] = [
         o(2, '一道黑线擦身而过，带走了你一片血肉。', [days(6), inj(40), hp(-0.4)], { luck: -0.02 }),
       ]),
       c('强行撑开护体灵光，逆流冲出', [
-        o(3, '你顶着乱流撞了出来，灵力几乎耗尽。', [hp(-0.2), xp(-20)], { power: 0.08 }),
-        o(3, '护体灵光在第三道黑线下破碎。', [inj(50), hp(-0.5)], { power: -0.06 }),
+        o(3, '你顶着乱流撞了出来，灵力几乎耗尽。', [hp(-0.2), xp(-20)], { power: 0.5 }),
+        o(3, '护体灵光在第三道黑线下破碎。', [inj(50), hp(-0.5)], { power: -0.4 }),
       ], { hint: '空间之力不讲道理' }),
       c('趁机观摩空间裂痕的生灭', [
         o(3, '生死一线之间，你看清了一道裂痕从诞生到弥合的全过程。', [ins(20), law('space', 1), inj(15)], { wu: 0.03 }),
@@ -338,7 +338,7 @@ export const EXPLORE_REGION_EVENTS: EventDef[] = [
     when: ['explore'], cond: { realmMin: 8, regionTypes: ['star', 'rift'] }, w: 3, once: true, art: 'scene_star',
     choices: [
       c('行晚辈之礼，目送其远去', [
-        o(4, '你躬身三拜。尸身漂过你面前时，那团光里分出萤火般的一点，落在你肩头。', [karma(5), ins(20), law('random', 1)], { karma: 0.02 }),
+        o(4, '你躬身三拜。尸身漂过你面前时，那团光里分出萤火般的一点，落在你肩头。', [karma(5), ins(20), law('random', 1)], { karma: 0.4 }),
         o(3, '古尸无知无觉地漂远了。星空浩瀚，前人如此，你将来或许亦如此。', [ins(10), mood(-3)]),
       ]),
       c('取其掌中之光', [
@@ -385,7 +385,7 @@ export const EXPLORE_REGION_EVENTS: EventDef[] = [
         o(3, '门开的一瞬，{npc}一掌印向你后心：「六成哪有十成好。」', [inj(20), fight('npc', 1, 'elite', [npc('kill'), loot('chest', 3), loot('human')], [inj(30), ls(-0.4)])], { luck: -0.02 }),
       ]),
       c('合力开门后，先下手为强', [
-        o(3, '你的偷袭干脆利落。{npc}倒下时满眼不可置信——大约是没想到有人比自己更不讲规矩。', [npc('kill'), loot('chest', 3), loot('human', 2), karma(-15), demon(5), later('ka_kin_revenge', 2, 8, false)], { power: 0.05 }),
+        o(3, '你的偷袭干脆利落。{npc}倒下时满眼不可置信——大约是没想到有人比自己更不讲规矩。', [npc('kill'), loot('chest', 3), loot('human', 2), karma(-15), demon(5), later('ka_kin_revenge', 2, 8, false)], { power: 0.3 }),
         o(3, '{npc}早有防备，硬接你一击后负伤遁走，临去前那一眼怨毒至极。', [loot('chest', 3), karma(-10), rel({ grudge: 70 }), later('ka_robbed_revenge', 2, 7)]),
         o(2, '对方防着你呢。', [fight('npc', 2, 'elite', [npc('kill'), loot('chest', 3), karma(-10)], [inj(45), ls(-0.5), karma(-10)])]),
       ], { hint: '黑吃黑，后患无穷' }),
@@ -403,7 +403,7 @@ export const EXPLORE_REGION_EVENTS: EventDef[] = [
     choices: [
       c('闭气疾行，采了就走', [
         o(4, '你憋着一口气来回，采到了菌子，只是皮肤上沾的瘴气让你痒了好几天。', [loot('herb', 2, 1), hp(-0.1)], { bone: 0.02 }),
-        o(3, '烂泥下有东西缠住了你的脚踝。你呛了一大口瘴气。', [loot('herb'), inj(25), item('pill_detox', 0)], { luck: -0.02 }),
+        o(3, '烂泥下有东西缠住了你的脚踝。你呛了一大口瘴气。', [loot('herb'), inj(25)], { luck: -0.02 }),
       ], { hint: '瘴气有毒' }),
       c('以毒攻毒，在此吐纳瘴气炼体', [
         o(1, '寻常人避之不及的毒瘴，于你却是大补。', [days(5), xp(120), loot('herb', 2, 1)]),
@@ -431,7 +431,7 @@ export const EXPLORE_REGION_EVENTS: EventDef[] = [
       c('留下些肉食，退出洞外等母兽归来', [
         o(3, '母兽嗅了嗅你留下的肉，又嗅了嗅安然无恙的卵，冲你低吼一声，却没有扑上来。此后你在这片山林行走，总有一双眼睛远远护着。', [days(2), karma(4), mood(6), loot('core')], { luck: 0.02 }),
         o(3, '母兽不领情。你只得且战且退。', [inj(15), days(1)]),
-        o(1, '母兽通灵，竟叼来一株灵药放在你脚边，算是回礼。', [days(2), karma(4), loot('herb', 2, 2)], { karma: 0.02 }),
+        o(1, '母兽通灵，竟叼来一株灵药放在你脚边，算是回礼。', [days(2), karma(4), loot('herb', 2, 2)], { karma: 0.4 }),
       ], { req: { path: 'beast' }, hint: '御兽师方懂得如何示好' }),
     ],
   },

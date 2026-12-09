@@ -6,7 +6,7 @@ import { Create } from './Create';
 import { Hud } from './Hud';
 import { Home } from './Home';
 import { Prompts } from './Prompts';
-import { TABS, PAGES } from './pages';
+import { TABS, PAGES } from './pages/index';
 import { Assets } from '../render/assets';
 import { preloadCharacters } from '../render/characters';
 import { setAudio, bgm } from '../audio/audio';

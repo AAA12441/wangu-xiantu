@@ -15,6 +15,10 @@ const KIND_BUILD: Partial<Record<SectDef['kind'], SectBuilding>> = {
   merchant: 'vault', buddha: 'qi', demon: 'arena', body: 'arena', talisman: 'library', soul: 'qi', alliance: 'dorm',
 };
 const TOURNEY_GAP = 1800;
+/** 一个宗门最多实际掌控的地盘数，多出的守不住 */
+const MAX_TERRITORY = 5;
+const CONTEST: string[][] = WORLDS.map(w => REGIONS.filter(r => r.world === w.id && r.tags?.includes('contest')).map(r => r.id));
+const isContest = (id: string) => !!REGION[id]?.tags?.includes('contest');
 
 // ───────────────────────── 查询 ─────────────────────────
 /** 按与宗主的境界差定职位：0 杂役 … 7 太上长老（8 宗主另行指定） */
@@ -34,7 +38,11 @@ export function sectMembers(g: GameState, sectId: string): NPC[] {
   return out;
 }
 const buildMul = (s: SectState) => 1 + 0.03 * (s.b.arena ?? 0) + 0.02 * (s.b.forge ?? 0) + 0.02 * (s.b.beast ?? 0) + 0.01 * (s.b.library ?? 0);
-const massUnit = (world: number) => powerAt(world === 0 ? 1 : Math.max(1, WORLDS[world].enterRealm - 1), 0) * 0.5;
+/** 普通弟子的典型境界：比本界门槛低几个大境界 */
+const massRealm = (world: number) => (world === 0 ? 1 : Math.max(1, WORLDS[world].enterRealm - (world >= 2 ? 4 : 1)));
+/** 越往上界，能收到的门人越少 */
+const MASS_FACTOR = [1, 1, 0.6, 0.4, 0.2, 0.12, 0.08, 0.05];
+const massUnit = (world: number) => powerAt(massRealm(world), 0) * 0.5;
 function powerOf(s: SectState, members: NPC[]): number {
   let p = 0;
   for (const m of members) p += npcPower(m);
@@ -43,10 +51,25 @@ function powerOf(s: SectState, members: NPC[]): number {
 /** 宗门综合实力：具名成员战力（受演武场等加成）+ 普通弟子 */
 export function sectPower(g: GameState, s: SectState): number { return powerOf(s, sectMembers(g, s.id)); }
 const scaleOf = (world: number) => wealthAt(Math.max(1, WORLDS[world].capRealm - 1)) * 12;
+/** 宗门的经济体量：与门人的身家相称（具名成员 + 普通弟子） */
+function econScale(s: SectState, members: NPC[]): number {
+  let v = Math.max(0, s.mass) * wealthAt(massRealm(s.world)) * 0.3;
+  for (const m of members) v += wealthAt(m.realm);
+  return Math.max(wealthAt(1) * 20, v * 0.6);
+}
 const aliveSects = (g: GameState, world?: number) =>
   Object.values(g.world.sects).filter(s => s.alive && (world === undefined || s.world === world));
 
+const BASE_REL = new Map<string, Map<string, number>>();
 function baseRel(a: SectState, b: SectState): number {
+  let m = BASE_REL.get(a.id);
+  if (!m) { m = new Map(); BASE_REL.set(a.id, m); }
+  const key = b.id + b.align + a.align;
+  let v = m.get(key);
+  if (v === undefined) { v = baseRel0(a, b); m.set(key, v); }
+  return v;
+}
+function baseRel0(a: SectState, b: SectState): number {
   let r = 0;
   if ((a.align === 'righteous' && b.align === 'demonic') || (a.align === 'demonic' && b.align === 'righteous')) r = -60;
   else if (a.align === 'righteous' && b.align === 'righteous') r = 25;
@@ -146,7 +169,8 @@ const FOUND_KIND: Partial<Record<NPC['path'], SectDef['kind']>> = {
   sword: 'sword', alchemy: 'alchemy', beast: 'beast', formation: 'formation', demon: 'demon', poison: 'demon', body: 'body',
   talisman: 'talisman', forge: 'forge', soul: 'soul', buddha: 'buddha', spell: 'alliance',
 };
-const sectLimit = (world: number) => SECTS.filter(d => d.world === world).length + (world <= 1 ? 3 : 2);
+const SECT_LIMIT = WORLDS.map(w => SECTS.filter(d => d.world === w.id).length + (w.id <= 1 ? 3 : 2));
+const sectLimit = (world: number) => SECT_LIMIT[world] ?? 2;
 function freeHome(g: GameState, n: NPC): string | undefined {
   const world = worldOfNpc(n), lv = lvOf(n.realm, n.stage);
   const list = REGIONS.filter(r => {
@@ -165,7 +189,9 @@ export function canFoundSect(g: GameState, n: NPC): boolean {
   const cur = n.sect ? g.world.sects[n.sect] : undefined;
   if (cur && cur.alive && cur.leader === n.id) return false;
   const world = worldOfNpc(n);
-  if (aliveSects(g, world).length >= sectLimit(world)) return false;
+  let cnt = 0;
+  for (const id in g.world.sects) { const s = g.world.sects[id]; if (s.alive && s.world === world) cnt++; }
+  if (cnt >= sectLimit(world)) return false;
   return REGIONS.some(r => r.world === world && !g.world.regions[r.id]?.owner && !(r.sect && g.world.sects[r.sect]?.alive)
     && !(['city', 'town', 'road', 'rift'].includes(r.type) && !r.sect) && r.danger <= lvOf(n.realm, n.stage) + 8);
 }
@@ -184,7 +210,7 @@ export function foundSect(g: GameState, n: NPC, day: number, viaEvent = false): 
   n.wealth -= invest;
   const s: SectState = {
     id, name, kind: FOUND_KIND[n.path] ?? 'clan', align, world: REGION[home].world, home,
-    leader: n.id, mass: ri(g, 10, 30), wealth: Math.round(invest), prestige: clamp(8 + Math.round(n.fame / 5), 5, 40), power: 1,
+    leader: n.id, mass: Math.round(ri(g, 10, 30) * (MASS_FACTOR[REGION[home].world] ?? 1)), wealth: Math.round(invest), prestige: clamp(8 + Math.round(n.fame / 5), 5, 40), power: 1,
     b: { dorm: 1, qi: 1 }, territory: [home], rel: {}, allies: [], alive: true, founded: day,
   };
   w.sects[id] = s;
@@ -236,7 +262,7 @@ export function destroySect(g: GameState, L: SectState, W: SectState | undefined
   }
   for (const r of L.territory) {
     if (!w.regions[r]) continue;
-    if (W) { w.regions[r].owner = W.id; if (!W.territory.includes(r)) W.territory.push(r); } else delete w.regions[r].owner;
+    if (W && W.territory.length < MAX_TERRITORY) { w.regions[r].owner = W.id; if (!W.territory.includes(r)) W.territory.push(r); } else delete w.regions[r].owner;
   }
   if (W) { W.mass += Math.round(L.mass * 0.3); W.wealth += Math.round(L.wealth * 0.5); W.prestige = clamp(W.prestige + 8, 0, 100); }
   L.mass = 0; L.wealth = Math.round(L.wealth * (W ? 0 : 0.2)); L.territory = [];
@@ -253,6 +279,33 @@ export function destroySect(g: GameState, L: SectState, W: SectState | undefined
   } else {
     note(g, { day, kind: 'sect_fall', sect: L.id, major: L.prestige >= 40, text: `${L.name}后继无人，就此解散。` }, 1);
   }
+}
+
+/** 残部重建：夺回祖地，另立宗主 */
+function reviveSect(g: GameState, s: SectState, day: number): void {
+  const w = g.world, d = s.def ? SECT[s.def] : undefined;
+  if (!d) return;
+  const cur = w.regions[s.home]?.owner, holder = cur ? w.sects[cur] : undefined;
+  if (holder && holder.alive) {
+    if (holder.home === s.home || holder.isPlayer) return; // 祖地已成他人山门
+    holder.territory = holder.territory.filter(x => x !== s.home);
+  }
+  s.alive = true; delete s.fallen; s.war = undefined;
+  s.territory = [s.home]; w.regions[s.home].owner = s.id;
+  s.mass = ri(g, 30, 80); s.prestige = Math.max(10, Math.round(d.power / 3));
+  s.wealth = Math.round(scaleOf(s.world) * 0.4); s.allies = []; s.rel = {};
+  for (const k of BUILDINGS) s.b[k] = Math.max(0, Math.floor((s.b[k] ?? 0) / 2));
+  for (const o of aliveSects(g, s.world)) {
+    if (o === s) continue;
+    const r = clamp(Math.round(baseRel(s, o) + rf(g, -10, 10)), -100, 100);
+    s.rel[o.id] = r; o.rel[s.id] = r;
+  }
+  const cap = WORLDS[s.world].capRealm;
+  const lead = spawnNpc(g, { sect: s.id, realm: Math.min(cap, Math.max(WORLDS[s.world].enterRealm, d.leaderRealm - 1)), talent: ri(g, 65, 90) });
+  s.leader = lead.id; lead.rank = 8; lead.fame += 15;
+  npcBio(lead, day, `收拢${s.name}残部，重立山门，自任宗主。`);
+  stat(g, 'sect_revive');
+  addHistory(g, { day, kind: 'sect_found', sect: s.id, npc: lead.id, major: true, text: `${s.name}残部在${lead.name}带领下重返${REGION[s.home].name}，重立山门。` });
 }
 
 // ───────────────────────── 战争 ─────────────────────────
@@ -273,18 +326,19 @@ function tickWar(g: GameState, a: SectState, b: SectState, day: number, months: 
   const war = a.war!;
   const pa = warPower(g, a, by), pb = warPower(g, b, by);
   const drift = (pa - pb) / (pa + pb);
-  const battles = clamp(Math.round(months / 3), 1, 12);
+  const nb = months / 3;
+  const battles = Math.min(12, Math.floor(nb) + (chance(g, nb % 1) ? 1 : 0));
   for (let i = 0; i < battles && Math.abs(war.score) < 100; i++) {
     const d = drift * 14 + gauss(g, 0, 8);
     war.score += d;
     const win = d >= 0 ? a : b, lose = d >= 0 ? b : a;
     lose.mass = Math.max(0, Math.round(lose.mass * 0.96)); win.mass = Math.max(0, Math.round(win.mass * 0.98));
     lose.wealth *= 0.97; win.wealth *= 0.985;
-    if (chance(g, 0.25)) {
+    if (chance(g, 0.14)) {
       const lm = (by.get(lose.id) ?? []).filter(m => m.alive && m.sect === lose.id && (m.id !== lose.leader || chance(g, 0.15)));
       const wm = (by.get(win.id) ?? []).filter(m => m.alive && m.sect === win.id);
       if (lm.length && wm.length) {
-        const v = pick(g, lm), k = wpick(g, wm, m => npcPower(m));
+        const v = wpick(g, lm, m => 1 / (1 + m.realm / 4)), k = wpick(g, wm, m => npcPower(m));
         k.fame += 2;
         killNpc(g, v, `战死于${a.name}与${b.name}之战`, k.id);
         stat(g, 'war_dead');
@@ -299,7 +353,7 @@ function tickWar(g: GameState, a: SectState, b: SectState, day: number, months: 
   // 终局
   a.war = undefined; b.war = undefined;
   if (Math.abs(war.score) < 100) {
-    a.rel[b.id] = b.rel[a.id] = -40;
+    a.rel[b.id] = b.rel[a.id] = -20;
     addHistory(g, { day, kind: 'war_end', sect: a.id, major: true, text: `${a.name}与${b.name}鏖战${Math.round(years)}年，两败俱伤，终于罢兵言和。` });
     return;
   }
@@ -308,17 +362,17 @@ function tickWar(g: GameState, a: SectState, b: SectState, day: number, months: 
   W.prestige = clamp(W.prestige + 6, 0, 100); L.prestige = clamp(L.prestige - 8, 0, 100);
   const spare = L.territory.filter(r => r !== L.home);
   if (spare.length) {
-    const r = spare.find(x => REGION[x]?.tags?.includes('contest')) ?? pick(g, spare);
-    L.territory = L.territory.filter(x => x !== r); W.territory.push(r);
-    g.world.regions[r].owner = W.id;
-    a.rel[b.id] = b.rel[a.id] = -50;
+    const r = spare.find(isContest) ?? pick(g, spare);
+    L.territory = L.territory.filter(x => x !== r);
+    if (W.territory.length < MAX_TERRITORY) { W.territory.push(r); g.world.regions[r].owner = W.id; } else delete g.world.regions[r].owner;
+    a.rel[b.id] = b.rel[a.id] = -25;
     addHistory(g, { day, kind: 'war_end', sect: W.id, major: true, text: `${W.name}击败${L.name}，夺取${REGION[r].name}。` });
     return;
   }
-  if (!L.isPlayer && ratio >= 1.3 && chance(g, L.def ? 0.2 : 0.6)) { destroySect(g, L, W, day); return; }
+  if (!L.isPlayer && ratio >= 1.4 && chance(g, L.def ? 0.1 : 0.3)) { destroySect(g, L, W, day); return; }
   const tribute = Math.round(L.wealth * 0.3);
   L.wealth -= tribute; W.wealth += tribute;
-  a.rel[b.id] = b.rel[a.id] = -45;
+  a.rel[b.id] = b.rel[a.id] = -20;
   addHistory(g, { day, kind: 'war_end', sect: W.id, major: true, text: `${L.name}战败，向${W.name}纳贡${tribute > 0 ? '求和' : '称臣'}。` });
 }
 
@@ -346,15 +400,25 @@ function tourney(g: GameState, day: number, by: Map<string, NPC[]>): void {
 export function tickSects(g: GameState, day: number, elapsed: number): void {
   const w = g.world, sim = simOf(g);
   const months = elapsed / 30;
+  if (!w.lastSim) w.lastSim = WORLDS.map(() => day - elapsed);
   const by = new Map<string, NPC[]>();
   for (const n of aliveNpcs(g)) {
     if (!n.sect) continue;
     const a = by.get(n.sect); if (a) a.push(n); else by.set(n.sect, [n]);
   }
   const strife = w.era?.id === 'strife' ? 2 : 1;
+  // 分层：玩家所在世界每月结算，其余世界每季结算
+  const pw = REGION[g.player?.loc ?? '']?.world ?? -1;
+  const el: number[] = WORLDS.map((_, i) => {
+    const last = w.lastSim[i] ?? day - elapsed;
+    return day - last >= (i === pw ? 30 : 90) ? day - last : 0;
+  });
   for (const id of Object.keys(w.sects)) {
     const s = w.sects[id];
     if (!s.alive) continue;
+    const elapsed = el[s.world];
+    if (!(elapsed > 0)) continue;
+    const months = elapsed / 30;
     let members = by.get(id) ?? [];
     // 宗主
     if (!s.isPlayer) {
@@ -366,7 +430,7 @@ export function tickSects(g: GameState, day: number, elapsed: number): void {
       }
     } else s.leader = -1;
     // 财政：领地、矿场、药园、作坊带来收入，弟子与建筑消耗开销，趋于与规模相称的水平
-    const scale = scaleOf(s.world);
+    const scale = econScale(s, members);
     const b = s.b;
     const income = 0.4 + 0.25 * s.territory.length + 0.12 * (b.mine ?? 0) + 0.08 * (b.garden ?? 0)
       + 0.06 * ((b.alchemy ?? 0) + (b.forge ?? 0)) + s.mass / 400;
@@ -381,7 +445,7 @@ export function tickSects(g: GameState, day: number, elapsed: number): void {
       s.wealth = Math.max(0, Math.round(s.wealth + (target - s.wealth) * (1 - Math.exp(-elapsed / 3600))));
     }
     // 招收弟子
-    const capMass = (30 + 40 * (b.dorm ?? 0) + s.prestige * 3) * (s.policy ? 0.6 + 0.2 * clamp(s.policy.recruit ?? 1, 0, 3) : 1);
+    const capMass = (30 + 40 * (b.dorm ?? 0) + s.prestige * 3) * (MASS_FACTOR[s.world] ?? 1) * (s.policy ? 0.6 + 0.2 * clamp(s.policy.recruit ?? 1, 0, 3) : 1);
     s.mass = Math.max(0, Math.round(s.mass + (capMass - s.mass) * (1 - Math.exp(-elapsed / 1800))));
     // 晋升
     const lead = w.npcs[s.leader];
@@ -406,6 +470,7 @@ export function tickSects(g: GameState, day: number, elapsed: number): void {
     if (s.isPlayer) continue;
     // 营建
     for (let i = 0, n = elapsed >= 1800 ? 3 : 1; i < n; i++) {
+      if (s.wealth < scale * 0.375) break;
       const k = wpick(g, BUILDINGS, x => (x === KIND_BUILD[s.kind] ? 3 : 1) * ((b[x] ?? 0) < 9 ? 1 : 0));
       const lv = b[k] ?? 0;
       const cost = scale * 0.25 * Math.pow(lv + 1, 1.4);
@@ -416,8 +481,13 @@ export function tickSects(g: GameState, day: number, elapsed: number): void {
     }
   }
   // 声望随实力消长
+  const perWorld: SectState[][] = WORLDS.map(() => []);
+  for (const id in w.sects) { const s = w.sects[id]; if (s.alive) perWorld[s.world].push(s); }
   for (let wd = 0; wd < WORLDS.length; wd++) {
-    const list = aliveSects(g, wd);
+    const list = perWorld[wd];
+    const elapsed = el[wd];
+    if (!list.length || !(elapsed > 0)) continue;
+    const months = elapsed / 30;
     let maxP = 1;
     for (const s of list) maxP = Math.max(maxP, s.power);
     for (const s of list) {
@@ -431,8 +501,8 @@ export function tickSects(g: GameState, day: number, elapsed: number): void {
       if (a.war && a.war.foe === c.id) { tickWar(g, a, c, day, months, by); continue; }
       const base = baseRel(a, c);
       let r = a.rel[c.id] ?? base;
-      r += (base - r) * (1 - Math.exp(-elapsed / 7200)) + gauss(g, 0, 2.2 * Math.sqrt(Math.min(months, 48)));
-      const contest = [...a.territory, ...c.territory].some(x => REGION[x]?.tags?.includes('contest'));
+      r += (base - r) * (1 - Math.exp(-elapsed / 7200)) + gauss(g, 0, 1.3 * Math.sqrt(Math.min(months, 48)));
+      const contest = CONTEST[wd].length > 0 && (a.territory.some(isContest) || c.territory.some(isContest));
       if (contest) r -= 0.5 * Math.min(months, 24);
       r = clamp(Math.round(r), -100, 100);
       a.rel[c.id] = r; c.rel[a.id] = r;
@@ -447,24 +517,35 @@ export function tickSects(g: GameState, day: number, elapsed: number): void {
       }
       if (a.war || c.war || a.allies.includes(c.id)) continue;
       // 开战：积怨已深，或争夺必争之地
-      const pWar = r <= -70 ? 1 - Math.exp(-months * 0.02 * strife) : contest && r <= -25 ? 1 - Math.exp(-months * 0.006 * strife) : 0;
+      const pWar = r <= -75 ? 1 - Math.exp(-months * 0.0015 * strife) : contest && r <= -30 ? 1 - Math.exp(-months * 0.0006 * strife) : 0;
       if (pWar > 0 && chance(g, pWar)) {
         const [att, def] = c.isPlayer || (!a.isPlayer && a.power >= c.power) ? [a, c] : [c, a];
         if (att.isPlayer) continue;
         if (def.isPlayer && r > -80) continue;
-        const spot = def.territory.find(x => REGION[x]?.tags?.includes('contest'));
+        const spot = def.territory.find(isContest);
         declareWar(g, att, def, day, spot && contest ? `争夺${REGION[spot].name}` : '积怨已深');
       }
     }
     // 无主的必争之地：最强且未陷战事者占之
-    for (const r of REGIONS) {
-      if (r.world !== wd || !r.tags?.includes('contest') || w.regions[r.id]?.owner) continue;
-      const free = list.filter(s => s.alive && !s.war && !s.isPlayer).sort((x, y) => y.power - x.power)[0];
-      if (free && chance(g, 1 - Math.exp(-months / 36))) {
-        free.territory.push(r.id); w.regions[r.id].owner = free.id;
-        note(g, { day, kind: 'territory', sect: free.id, text: `${free.name}派兵进驻${r.name}，将其纳入势力范围。` }, 0.5);
+    for (const rid of CONTEST[wd]) {
+      if (w.regions[rid]?.owner || !chance(g, 1 - Math.exp(-months / 36))) continue;
+      let free: SectState | undefined;
+      for (const s of list) {
+        if (!s.alive || s.war || s.isPlayer || s.territory.length >= MAX_TERRITORY) continue;
+        if (!free || s.power > free.power) free = s;
+      }
+      if (free) {
+        free.territory.push(rid); w.regions[rid].owner = free.id;
+        note(g, { day, kind: 'territory', sect: free.id, text: `${free.name}派兵进驻${REGION[rid].name}，将其纳入势力范围。` }, 0.5);
       }
     }
+  }
+  for (let i = 0; i < el.length; i++) if (el[i] > 0) w.lastSim[i] = day;
+  // 既定大宗底蕴深厚：覆灭多年后，残部可能重立山门
+  for (const d of SECTS) {
+    const s = w.sects[d.id];
+    if (!s || s.alive || s.isPlayer || day - (s.fallen ?? day) < 60 * 360) continue;
+    if (chance(g, 1 - Math.exp(-months / 1200))) reviveSect(g, s, day);
   }
   if (day >= sim.tourney) {
     tourney(g, day, by);

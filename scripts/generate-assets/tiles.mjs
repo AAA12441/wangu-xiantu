@@ -37,7 +37,7 @@ const W = (im, x, y, c) => im.set(((Math.round(x) % T) + T) % T, ((Math.round(y)
 const G = {}, GORDER = [];
 const gadd = (name, fn) => { const im = new Img(T, T); fn(im, rng(hs(name))); G[name] = im; GORDER.push(name); };
 
-function grassBase(im) { tex(im, ['grn1', 'grn2', 'grn2', 'grn2', 'grn2', 'grn3'], 11, { k: 1.5 }); }
+function grassBase(im) { im.fill('grn2'); const a = pnoise(11, 8), b2 = pnoise(13, 16); im.each((x, y) => { const n = a(x, y) * 0.5 + b2(x, y) * 0.5; if (n > 0.7 && bayer(x, y) < 0.6) im.set(x, y, 'grn3'); else if (n < 0.3 && bayer(x, y) < 0.5) im.set(x, y, 'grn1'); }); }
 function blades(im, r, n, cols = ['grn3', 'grn4']) {
   for (let i = 0; i < n; i++) {
     const x = Math.floor(r() * T), y = Math.floor(r() * T);
@@ -51,7 +51,7 @@ gadd('grass2', (im, r) => {
   for (let i = 0; i < 4; i++) { const x = Math.floor(r() * T), y = Math.floor(r() * T), c = ['jad4', 'gol4', 'pur4', 'red5'][i]; W(im, x, y, c); W(im, x, y + 1, 'grn4'); }
 });
 gadd('dirt', (im, r) => {
-  tex(im, ['brn2', 'brn3', 'brn3', 'brn3', 'brn3', 'brn4'], 21, { k: 1.4 });
+  tex(im, ['brn2', 'brn3', 'brn3', 'brn3', 'brn3', 'brn4'], 21, { k: 1.3, cells: [8, 16] });
   for (let i = 0; i < 7; i++) { const x = Math.floor(r() * T), y = Math.floor(r() * T); W(im, x, y, 'brn4'); W(im, x + 1, y, 'brn4'); W(im, x, y + 1, 'brn2'); W(im, x + 1, y + 1, 'brn2'); }
   for (let i = 0; i < 3; i++) { const x = Math.floor(r() * T), y = Math.floor(r() * T); W(im, x, y, 'gry4'); W(im, x + 1, y, 'gry3'); W(im, x, y + 1, 'brn1'); W(im, x + 1, y + 1, 'brn1'); }
 });
@@ -88,7 +88,7 @@ gadd('plank', (im, r) => {
   for (let i = 0; i < 10; i++) { const x = Math.floor(r() * T), y = Math.floor(r() * 4) * 8 + 2 + Math.floor(r() * 3); W(im, x, y, 'brn2'); W(im, x + 1, y, 'brn2'); W(im, x + 2, y, 'brn2'); }
 });
 gadd('sand', (im, r) => {
-  tex(im, ['brn4', 'brn4', 'brn5', 'brn5', 'brn5'], 31, { k: 1.3 });
+  tex(im, ['brn4', 'brn5', 'brn5', 'brn5', 'brn5'], 31, { k: 1.2, cells: [8, 16] });
   for (let i = 0; i < 5; i++) { const x = Math.floor(r() * T), y = Math.floor(r() * T); for (let k = 0; k < 5; k++) W(im, x + k, y + (k > 2 ? 1 : 0), 'brn3'); }
   for (let i = 0; i < 6; i++) W(im, r() * T, r() * T, 'jad4');
 });
@@ -98,12 +98,12 @@ gadd('snow', (im, r) => {
   for (let i = 0; i < 5; i++) W(im, r() * T, r() * T, '#ffffff');
 });
 gadd('rock', (im, r) => {
-  tex(im, ['ink4', 'gry1', 'gry1', 'gry1', 'gry2'], 51, { k: 1.5 });
+  tex(im, ['ink4', 'gry1', 'gry1', 'gry1', 'gry2'], 51, { k: 1.3, cells: [8, 16] });
   for (let i = 0; i < 4; i++) { let x = Math.floor(r() * T), y = Math.floor(r() * T); for (let k = 0; k < 5; k++) { W(im, x, y, 'ink3'); x += r() < 0.6 ? 1 : 0; y += r() < 0.6 ? 1 : 0; } }
   for (let i = 0; i < 5; i++) { const x = Math.floor(r() * T), y = Math.floor(r() * T); W(im, x, y, 'gry3'); W(im, x, y + 1, 'ink4'); }
 });
 gadd('demon', (im, r) => {
-  tex(im, ['ink2', 'red0', 'red0', 'red1', 'red1'], 61, { k: 1.5 });
+  tex(im, ['red0', 'red0', 'red1', 'red1', 'red1'], 61, { k: 1.2, cells: [8, 16] });
   for (let i = 0; i < 3; i++) { let x = Math.floor(r() * T), y = Math.floor(r() * T); for (let k = 0; k < 6; k++) { W(im, x, y, 'red2'); x += r() < 0.7 ? 1 : 0; y += r() < 0.5 ? 1 : -1; } }
   for (let i = 0; i < 5; i++) { const x = Math.floor(r() * T), y = Math.floor(r() * T); W(im, x, y, 'ink1'); W(im, x + 1, y, 'ink1'); }
 });
@@ -133,12 +133,12 @@ gadd('cloud', (im, r) => {
   for (let i = 0; i < 4; i++) W(im, r() * T, r() * T, '#ffffff');
 });
 gadd('void', (im, r) => {
-  tex(im, ['pur0', 'pur0', 'pur1', 'pur1', 'pur1', 'pur2'], 91, { k: 1.6, cells: [2, 4] });
+  tex(im, ['pur0', 'pur1', 'pur1', 'pur1', 'pur1', 'pur2'], 91, { k: 1.3, cells: [4, 8] });
   for (let i = 0; i < 5; i++) W(im, r() * T, r() * T, 'pur3');
   for (let i = 0; i < 2; i++) W(im, r() * T, r() * T, 'tea4');
 });
 for (let f = 0; f < 2; f++) gadd('star' + f, im => {
-  tex(im, ['ink0', 'ink1', 'ink1', 'blu0', 'pur0'], 95, { k: 1.4, cells: [2, 4] });
+  tex(im, ['ink1', 'ink1', 'ink1', 'blu0', 'blu0'], 95, { k: 1.1, cells: [4, 8] });
   const r = rng(99);
   for (let i = 0; i < 11; i++) {
     const x = Math.floor(r() * T), y = Math.floor(r() * T), c = ['jad4', 'gol4', 'blu4', 'jad2', 'pur4'][i % 5], tw = (i + f) % 2 === 0;
@@ -258,9 +258,13 @@ fs.mkdirSync(OUT_T, { recursive: true }); fs.mkdirSync(OUT_B, { recursive: true 
 const ANIM = { water0: ['water0', 'water1', 'water2'], star0: ['star0', 'star1'], lava0: ['lava0', 'lava1'], blood0: ['blood0', 'blood1'] };
 await gridSheet(path.join(OUT_T, 'tiles_ground'), GORDER, G, 16, { anims2: ANIM, edgeBases: Object.keys(EDGE_BASES) });
 await gridSheet(path.join(OUT_T, 'tiles_decor'), DORDER, D, 8);
+/** 精灵最上方非透明行（用于名称标签定位） */
+const topOf = (im, x0 = 0, w = im.w) => { for (let y = 0; y < im.h; y++) for (let x = x0; x < x0 + w; x++) if (im.d[(y * im.w + x) * 4 + 3] > 200) return y; return 0; };
 const props = drawProps();
+for (const p of props) p.meta.top = topOf(p.img);
 await atlas(path.join(OUT_T, 'tiles_props'), props);
 const blds = drawBuildings();
+for (const b of blds) b.meta.top = topOf(b.img, 0, b.meta.frameW ?? b.img.w);
 for (const f of fs.readdirSync(OUT_B)) if (f.startsWith('bld_')) fs.unlinkSync(path.join(OUT_B, f));
 for (const b of blds) { await b.img.save(path.join(OUT_B, b.name + '.png')); writeJson(path.join(OUT_B, b.name + '.json'), b.meta); }
 console.log(`图块：地面 ${GORDER.length}，装饰 ${DORDER.length}，物件 ${props.length}，建筑 ${blds.length}`);

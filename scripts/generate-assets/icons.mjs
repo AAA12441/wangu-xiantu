@@ -357,7 +357,7 @@ for (let n = 4; n <= 13; n++) ITEMS['pill_break' + n] = () => {
 };
 // 延寿丹：寿桃形
 [['red', 6], ['red', 7], ['gol', 8], ['jad', 9]].forEach(([ramp, r], i) => ITEMS['pill_life' + (i + 1)] = () => {
-  const g = mk(); ball(g, 16, 18, r, ramp, 3); g.poly([[16, 18 - r - 2], [19, 18 - r + 2], [13, 18 - r + 2]], R[ramp][4]); g.set(16, 18 - r - 2, R[ramp][5]);
+  const g = mk(); ball(g, 16, 18, r, ramp, 3); g.poly([[16, 18 - r - 2], [18, 18 - r + 1], [14, 18 - r + 1]], R[ramp][4]); g.set(16, 18 - r - 2, R[ramp][5]);
   g.curve([[16, 18 - r], [13, 18], [16, 18 + r]], R[ramp][2]); if (i >= 2) recolor(g, (x, y) => (y < 14 && x > 14 && bayer(x, y) < 0.35 ? 'red5' : null)); leaf(g, 16, 18 + r, 16 - r - 2, 18 + r - 1, 2, i >= 2 ? 'gol3' : 'grn3', i >= 2 ? 'gol5' : 'grn4'); leaf(g, 16, 18 + r, 16 + r + 2, 18 + r - 1, 2, i >= 2 ? 'gol2' : 'grn2', i >= 2 ? 'gol4' : 'grn3');
   ol(g); g.set(16 - Math.round(r * 0.5), 18 - Math.round(r * 0.5), 'jad4');
   if (i >= 1) glow(g, R[ramp][4], 1, 0.15 + i * 0.12);
@@ -868,7 +868,7 @@ Object.assign(EQUIPS, {
     ol(g); glow(g, 'blu4', 1, 0.4); spark(g, 28, 4, 'jad4'); return g;
   },
   pagoda4: () => ol(pagoda(4, 'jad', 'tea')),
-  pagoda7: () => { const g = pagoda(5, 'ink', 'red', 'gol'); for (let i = 0; i < 5; i++) g.set(16, 26 - i * 4, 'red5'); ol(g); glow(g, 'red3', 1, 0.3); dots(g, [[3, 6], [29, 8]], 'red5'); return g; },
+  pagoda7: () => { const g = pagoda(5, 'pur', 'red', 'gol'); for (let i = 0; i < 5; i++) g.set(16, 26 - i * 4, 'red5'); ol(g); glow(g, 'red3', 1, 0.3); dots(g, [[3, 6], [29, 8]], 'red5'); return g; },
   pagoda10: () => { const g = pagoda(5, 'jad', 'gol', 'pur'); for (let i = 0; i < 5; i++) g.set(16, 26 - i * 4, ['tea4', 'pur4', 'red4', 'blu4', 'gol4'][i]); ol(g); halo(g, 16, 15, 15.5, 'gol5', 16); glow(g, 'gol4', 1, 0.4); spark(g, 4, 5, 'tea5'); spark(g, 28, 5, 'pur5'); return g; },
   cauldron4: () => ol(cauldron('brn', 'pur4')),
   cauldron8: () => { const g = cauldron('jad', 'gol4'); g.rect(5, 10, 22, 1, 'gol4'); for (const x of [9, 16, 23]) g.rect(x - 1, 27, 2, 2, 'gol3'); g.circle(16, 19, 1.5, 'tea4'); ol(g); under(g, t => { t.curve([[12, 8], [9, 5], [14, 3], [11, 0]], 'tea4'); t.curve([[19, 8], [22, 5], [17, 3], [20, 0]], 'tea5'); t.set(16, 6, 'gol5'); t.set(16, 3, 'gol4'); }); glow(g, 'tea4', 1, 0.5); spark(g, 28, 22, 'gol5'); return g; },

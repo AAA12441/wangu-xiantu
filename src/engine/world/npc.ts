@@ -10,7 +10,7 @@ import { genName, genTreasureName } from '../../data/names';
 import { rand, ri, rf, chance, pick, wpick, gauss, clamp } from '../../core/rng';
 import { DAYS_YEAR, yearOf } from '../../core/time';
 import {
-  type SimNPC, simOf, stat, curDay, aliveNpcs, localNpcs, moveNpc, markDirty, note, npcBio,
+  type SimNPC, simOf, stat, curDay, aliveNpcs, localNpcs, moveNpc, onSpawn, onDeath, worldPop, note, npcBio,
 } from './history';
 import { npcTrade } from './economy';
 import { eraCultMul, eventAt, favoredElem, regionDanger, startEvent } from './events';
@@ -63,12 +63,10 @@ export function npcTitle(npc: NPC, g: GameState): string {
   return npc.realm >= 4 ? '散修' : '江湖客';
 }
 const full = (g: GameState, n: NPC) => { const s = n.sect ? g.world.sects[n.sect] : undefined; return (s ? s.name : '散修') + n.name; };
-function worldCount(g: GameState, world: number): number {
-  let c = 0;
-  for (const n of aliveNpcs(g)) if (worldOfNpc(n) === world) c++;
-  return c;
-}
-const roomIn = (g: GameState, world: number) => worldCount(g, world) < Math.ceil(CFG.world.pop[world] * 1.25);
+const roomIn = (g: GameState, world: number) => worldPop(g, world) < Math.ceil(CFG.world.pop[world] * 1.25);
+/** 模拟日对齐到 6 天的整数倍，让同一天到期的人扎堆处理 */
+const SLOT = 6;
+const slot = (day: number) => Math.ceil(day / SLOT) * SLOT;
 
 // ───────────────────────── 生成 ─────────────────────────
 export interface SpawnOpt {
@@ -159,7 +157,7 @@ export function spawnNpc(g: GameState, opt: SpawnOpt = {}): NPC {
     gear: Math.round(clamp(0.8 + Math.pow(rand(g), 2) * 0.8 + (sect ? 0.1 : 0), 0.8, 2.5) * 100) / 100,
     craft, rel: {}, disciples: [], alive: true, bio: [], kills: 0,
     fame: Math.max(0, Math.round(Math.max(0, realm - base) * 4 + gauss(g, 0, 3))), evil: 0,
-    hurtUntil: 0, next: day + ri(g, 1, CFG.world.tier[1]), last: day,
+    hurtUntil: 0, next: slot(day + ri(g, 1, CFG.world.tier[1])), last: day,
   };
   const ph = rollPhysique(g);
   if (ph) n.physique = ph;
@@ -180,14 +178,17 @@ export function spawnNpc(g: GameState, opt: SpawnOpt = {}): NPC {
     n.rank = rankFor(realm, lead?.realm ?? def?.leaderRealm ?? realm + 2, npcAge(n, day), life);
     n.fame += n.rank * 2;
   }
-  markDirty(g);
+  onSpawn(g, n);
   if (n.next < sim.due) sim.due = n.next;
   return n;
 }
 
 /** 新生代：年轻、低境界的本界修士 */
 function spawnYoung(g: GameState, world: number, opt: SpawnOpt = {}): NPC {
-  const realm = world === 0 ? ri(g, 0, 1) : Math.max(0, WORLDS[world].enterRealm - ri(g, 1, 2));
+  // 下界是少年人；灵界、仙界补上来的是本界各阶的新晋修士；更高处只有初入此界者
+  const W = WORLDS[world];
+  const realm = world === 0 ? ri(g, 0, 1) : world === 1 ? W.enterRealm - ri(g, 1, 2)
+    : world <= 3 ? Math.min(W.capRealm - 1, drawRealm(g, world)) : W.enterRealm - ri(g, 0, 1);
   const age = Math.max(8, minAge(realm) * rf(g, 1, 1.35) + ri(g, 0, 6));
   // 宗门优先从新人里补充有名有姓的弟子
   let sect: string | undefined;
@@ -203,23 +204,26 @@ function spawnYoung(g: GameState, world: number, opt: SpawnOpt = {}): NPC {
     }
     if (best > 12) sect = undefined;
   }
-  return spawnNpc(g, { world, realm, stage: ri(g, 0, 1), age, sect, ...opt });
+  return spawnNpc(g, { world, realm: Math.max(0, realm), stage: ri(g, 0, 1), age, sect, ...opt });
 }
 
 // ───────────────────────── 关系 ─────────────────────────
 function setRel(n: NPC, id: number, v: number): void {
   n.rel[id] = clamp(Math.round(v), -100, 100);
-  const keys = Object.keys(n.rel);
-  if (keys.length > 14) {
-    // 关系表保持稀疏：忘掉最淡的一段交情
+}
+/** 关系表保持稀疏（每次结算后整理一次） */
+function trimRel(n: NPC): void {
+  let keys = Object.keys(n.rel);
+  for (let guard = 0; guard < 40 && keys.length > 14; guard++, keys = Object.keys(n.rel)) {
+    // 忘掉最淡的一段交情
     let worst = '', wv = 1e9;
     for (const k of keys) {
       const o = Number(k);
-      if (o === id || o === n.spouse || o === n.master || o === n.foe) continue;
+      if (o === n.spouse || o === n.master || o === n.foe) continue;
       const a = Math.abs(n.rel[o]);
       if (a < wv) { wv = a; worst = k; }
     }
-    if (worst) delete n.rel[Number(worst)];
+    if (worst) delete n.rel[Number(worst)]; else break;
   }
 }
 const addRel = (a: NPC, b: NPC, d: number) => { setRel(a, b.id, (a.rel[b.id] ?? 0) + d); setRel(b, a.id, (b.rel[a.id] ?? 0) + d); };
@@ -240,7 +244,7 @@ export function killNpc(g: GameState, npc: NPC, cause: string, killer?: number |
   const age = npcAge(npc, day);
   npc.alive = false; npc.died = day; npc.cause = cause;
   w.dead = (w.dead || 0) + 1;
-  markDirty(g);
+  onDeath(g, npc);
   stat(g, 'death');
   npcBio(npc, day, `${cause}，享年${age}岁。`);
   const k = typeof killer === 'number' ? liveNpc(g, killer) : undefined;
@@ -297,8 +301,8 @@ export function killNpc(g: GameState, npc: NPC, cause: string, killer?: number |
 // ───────────────────────── 修炼与突破 ─────────────────────────
 function cultRate(g: GameState, n: NPC, day: number): number {
   const world = worldOfNpc(n);
-  let r = 0.03 + 1.1 * Math.pow(n.talent / 100, 2.2);
-  if (world === 0) r *= 0.5;
+  let r = 0.02 + 0.7 * Math.pow(n.talent / 100, 2.5);
+  if (world === 0) r *= 0.35;
   // 凡人阶段靠打熬筋骨，不吃灵根
   if (n.realm < 4) r = Math.max(r, 0.25);
   const reg = REGION[n.loc], st = g.world.regions[n.loc];
@@ -380,7 +384,7 @@ function advance(g: GameState, n: NPC, day: number): number {
         kind: 'breakthrough', npc: n.id, sect: n.sect, major: world >= 1,
         text: `${full(g, n)}突破至${T.name}，天地异象横贯${REGION[n.loc].name}。`,
       }, 0.6);
-      if (!ascendAfter) startEvent(g, 'breakthrough', { region: n.loc, npc: n.id, quiet: true });
+      if (!ascendAfter && world >= 1) startEvent(g, 'breakthrough', { region: n.loc, npc: n.id, quiet: true });
     } else if (to >= cap - 1 && to >= 6) {
       note(g, { kind: 'breakthrough', npc: n.id, sect: n.sect, text: `${full(g, n)}突破至${T.name}。` }, 0.25);
     }
@@ -413,11 +417,23 @@ function actWeight(n: NPC, a: Act): number {
     case 'sect': return 9 * (p === 'loyal' ? 1.4 : 1) * (gl === 'sect' ? 2 : 1);
     case 'craft': return (n.craft > 0 ? 14 : 5) * (gl === 'craft' || gl === 'wealth' ? 1.6 : 1) * (p === 'greedy' ? 1.3 : 1);
     case 'travel': return 7 * (p === 'wild' ? 1.5 : 1) * (gl === 'freedom' ? 2 : 1) * (n.sect ? 0.6 : 1);
-    case 'evil': return (p === 'ruthless' ? 6 : p === 'scheming' ? 3 : p === 'righteous' || p === 'kind' ? 0 : 0.5) + (n.path === 'demon' || n.path === 'poison' ? 4 : 0);
+    case 'evil': return (p === 'ruthless' ? 3.5 : p === 'scheming' ? 2 : p === 'righteous' || p === 'kind' ? 0 : 0.3) + (n.path === 'demon' || n.path === 'poison' ? 2 : 0);
     case 'justice': return (p === 'righteous' ? 5 : 0) + (gl === 'protect' ? 4 : 0);
     case 'revenge': return n.foe !== undefined ? 55 : 0;
   }
 }
+const ACT_W: number[] = ACTS.map(() => 0);
+function pickAct(g: GameState, n: NPC): Act {
+  let sum = 0;
+  for (let i = 0; i < ACTS.length; i++) { const v = actWeight(n, ACTS[i]); ACT_W[i] = v; sum += v; }
+  let x = rand(g) * sum;
+  for (let i = 0; i < ACTS.length; i++) { x -= ACT_W[i]; if (x < 0) return ACTS[i]; }
+  return 'seclude';
+}
+/** 境界越高保命手段越多：致命结局的概率随之降低 */
+const surv = (n: NPC) => 1 / (1 + n.realm / 4);
+/** 行事节奏：寿元越长的修士越不急于一时 */
+const tempo = (n: NPC) => clamp(Math.sqrt(150 / REALMS[n.realm].life), 0.06, 1);
 /** 胜率：战力比的三次方 */
 const winP = (pa: number, pb: number) => { const x = Math.pow(clamp(pa / Math.max(1, pb), 0.01, 100), 3); return x / (1 + x); };
 const hurt = (g: GameState, n: NPC, day: number, lo: number, hi: number) => { n.hurtUntil = Math.max(n.hurtUntil, day + ri(g, lo, hi)); };
@@ -446,7 +462,7 @@ function actAdventure(g: GameState, n: NPC, day: number): void {
   const risk = clamp(0.07 + 0.02 * gap, 0.02, 0.4) * pf * (bonus > 1 ? 1.3 : 1);
   const u = rand(g);
   stat(g, 'adventure');
-  if (u < risk * 0.12) { killNpc(g, n, `在${target.name}探险时陨落`); return; }
+  if (u < risk * 0.12 * surv(n)) { killNpc(g, n, `在${target.name}探险时陨落`); return; }
   if (u < risk) {
     hurt(g, n, day, 30, 240); n.wealth *= 0.92;
   } else {
@@ -485,7 +501,7 @@ function actDuel(g: GameState, n: NPC, day: number): void {
   addRel(n, o, -15);
   stat(g, 'duel');
   const where = REGION[n.loc].name;
-  const lethal = win.sect !== lose.sect && ((win.personality === 'ruthless' && chance(g, 0.3)) || ((win.rel[lose.id] ?? 0) <= -60 && chance(g, 0.3)));
+  const lethal = win.sect !== lose.sect && ((win.personality === 'ruthless' && chance(g, 0.25 * surv(lose))) || ((win.rel[lose.id] ?? 0) <= -60 && chance(g, 0.25 * surv(lose))));
   if (lethal) {
     if (lose.evil < 40) win.evil += 6;
     killNpc(g, lose, `在${where}与${win.name}斗法，不敌身亡`, win.id);
@@ -526,7 +542,7 @@ function haveChild(g: GameState, a: NPC, b: NPC, day: number): void {
   npcBio(mother, day, `与${father.name}育有一${sex ? '女' : '子'}，取名${name}。`);
   setRel(kid, father.id, 80); setRel(kid, mother.id, 80);
   setRel(father, kid.id, 80); setRel(mother, kid.id, 80);
-  if (mother.sect) { const s = g.world.sects[mother.sect]; if (s?.alive) { kid.sect = s.id; kid.rank = 0; } }
+  if (mother.sect) { const s = g.world.sects[mother.sect]; if (s?.alive && s.world === world) { kid.sect = s.id; kid.rank = 0; } }
   stat(g, 'child');
 }
 function actSocial(g: GameState, n: NPC, day: number): void {
@@ -534,7 +550,7 @@ function actSocial(g: GameState, n: NPC, day: number): void {
   const sp = liveNpc(g, n.spouse);
   if (sp && age < life * 0.5 && npcAge(sp, day) < npcLifespan(sp) * 0.5 && chance(g, 0.12)) {
     const world = worldOfNpc(n);
-    if (worldCount(g, world) < CFG.world.pop[world]) { haveChild(g, n, sp, day); return; }
+    if (worldPop(g, world) < CFG.world.pop[world]) { haveChild(g, n, sp, day); return; }
   }
   let c = others(g, n, () => true);
   if (!c.length && n.sect) c = aliveNpcs(g).filter(o => o !== n && o.sect === n.sect);
@@ -617,7 +633,7 @@ function actSect(g: GameState, n: NPC, day: number): void {
   const give = n.wealth * 0.03;
   n.wealth -= give; if (!s.isPlayer) s.wealth += give;
   if (chance(g, 0.35)) n.fame += 1;
-  if (n.loc !== s.home && chance(g, 0.5)) moveNpc(g, n, s.home);
+  if (n.loc !== s.home && s.world === worldOfNpc(n) && chance(g, 0.5)) moveNpc(g, n, s.home);
 }
 const compatible = (n: NPC, align: string) =>
   align === 'demonic' ? n.personality !== 'righteous' && n.personality !== 'kind'
@@ -652,12 +668,12 @@ function actCraft(g: GameState, n: NPC, day: number): void {
 function actTravel(g: GameState, n: NPC, day: number): void {
   const here = REGION[n.loc], world = here.world, lv = lvOfNpc(n);
   const s = n.sect ? g.world.sects[n.sect] : undefined;
-  if (s && s.alive && n.loc !== s.home && chance(g, 0.6)) { moveNpc(g, n, s.home); return; }
+  if (s && s.alive && s.world === world && n.loc !== s.home && chance(g, 0.6)) { moveNpc(g, n, s.home); return; }
   // 跨界：境界足够者前往上界寻求机缘
   const nw = world + 1;
   if (nw < WORLDS.length && n.realm >= WORLDS[nw].enterRealm && (!s || s.leader !== n.id)
     && (n.goal === 'power' || n.goal === 'dao' || n.goal === 'freedom' || n.goal === 'revenge')
-    && chance(g, 0.2) && roomIn(g, nw)) {
+    && chance(g, 0.07) && roomIn(g, nw)) {
     ascend(g, n, nw, day); return;
   }
   const opts = here.links.map(l => REGION[l.to]).filter(r => r && r.world === world && r.danger <= lv + 8);
@@ -672,7 +688,7 @@ function actEvil(g: GameState, n: NPC, day: number): void {
     n.evil += ri(g, 2, 6); n.wealth += wealthAt(n.realm) * 0.04;
   } else {
     const v = pick(g, c);
-    if (chance(g, 0.4)) {
+    if (chance(g, 0.25)) {
       n.wealth += v.wealth * 0.6; n.evil += ri(g, 10, 25);
       stat(g, 'murder');
       killNpc(g, v, `在${where}遭${n.name}劫杀`, n.id);
@@ -718,8 +734,8 @@ function actRevenge(g: GameState, n: NPC, day: number): void {
   if (pa < pb * (bold ? 0.45 : 0.7) && !chance(g, 0.08)) { n.prog = Math.min(1, n.prog + 0.03); return; } // 隐忍苦修
   const fw = worldOfNpc(foe), mw = worldOfNpc(n);
   if (fw !== mw) {
-    if (n.realm < WORLDS[fw].enterRealm || (fw > mw && !roomIn(g, fw))) { n.prog = Math.min(1, n.prog + 0.03); return; }
-    if (fw > mw) stat(g, 'ascend');
+    // 上界之人不得擅自下界；下界之人境界不够也上不去
+    if (fw < mw || n.realm < WORLDS[fw].enterRealm || !roomIn(g, fw)) { n.prog = Math.min(1, n.prog + 0.03); return; }
     const s = n.sect ? g.world.sects[n.sect] : undefined;
     if (s && s.world !== fw) leaveSect(g, n, day, 'leave');
   }
@@ -799,10 +815,10 @@ export function stepNpc(g: GameState, n0: NPC, day: number): void {
   if ((day - n.born) / DAYS_YEAR >= npcLifespan(n)) { killNpc(g, n, '寿元耗尽，坐化'); return; }
   // 行动
   if (ageY >= 12) {
-    const lam = years * 1.2;
+    const lam = years * 1.2 * tempo(n);
     let k = lam >= 1 ? Math.min(4, Math.floor(lam) + (chance(g, lam % 1) ? 1 : 0)) : chance(g, 1 - Math.exp(-lam)) ? 1 : 0;
     while (k-- > 0 && n.alive) {
-      const a = wpick(g, ACTS, x => actWeight(n, x));
+      const a = pickAct(g, n);
       switch (a) {
         case 'seclude': n.prog = Math.min(1, n.prog + rf(g, 0.01, 0.05)); break;
         case 'adventure': actAdventure(g, n, day); break;
@@ -822,7 +838,7 @@ export function stepNpc(g: GameState, n0: NPC, day: number): void {
   const war = eventAt(g, ['world_war'], worldOfNpc(n));
   if (war && n.realm >= WORLDS[worldOfNpc(n)].enterRealm && n.personality !== 'cautious') {
     const span = Math.min(years, Math.max(0.1, (war.until - war.start) / DAYS_YEAR));
-    if (chance(g, 1 - Math.exp(-span * 0.012))) {
+    if (chance(g, 1 - Math.exp(-span * 0.012 * surv(n)))) {
       war.data = war.data ?? {};
       war.data.dead = (Number(war.data.dead) || 0) + 1;
       killNpc(g, n, `战死于${war.name}`);
@@ -833,10 +849,11 @@ export function stepNpc(g: GameState, n0: NPC, day: number): void {
   // 与玩家的交情随性情缓慢变化
   const pr = g.player?.rel?.[n.id];
   if (pr) driftPlayerRel(n, pr, years);
+  trimRel(n);
   n.wealth = Math.max(0, Math.round(n.wealth));
   n.prog = clamp(n.prog, 0, 1);
   n.fame = clamp(Math.round(n.fame), 0, 9999);
-  n.next = day + tierOf(g, n);
+  n.next = slot(day + tierOf(g, n));
 }
 function driftPlayerRel(n: NPC, r: Relation, years: number): void {
   const y = Math.min(years, 50);
@@ -855,8 +872,7 @@ function driftPlayerRel(n: NPC, r: Relation, years: number): void {
 /** 让各界人口维持在目标附近：空缺越大补得越快 */
 export function maintainPopulation(g: GameState, day: number, elapsed: number): void {
   const pop = CFG.world.pop;
-  const counts = pop.map(() => 0);
-  for (const n of aliveNpcs(g)) counts[worldOfNpc(n)]++;
+  const counts = pop.map((_, w) => worldPop(g, w));
   const p = 1 - Math.exp(-elapsed / 540);
   for (let w = 0; w < pop.length; w++) {
     const floor = Math.ceil(pop[w] * 0.85);
@@ -864,10 +880,10 @@ export function maintainPopulation(g: GameState, day: number, elapsed: number): 
     for (let c = counts[w]; c < pop[w]; c++) if (c < floor || chance(g, p)) need++;
     for (let i = 0; i < need; i++) { spawnYoung(g, w); stat(g, 'birth'); }
   }
-  purgeDead(g, day);
 }
 const KEEP_PLAIN = 300, KEEP_NOTABLE = 500;
-function purgeDead(g: GameState, _day: number): void {
+/** 已故者只保留有限数量：有名望者留作传记，其余按去世先后清理 */
+export function purgeDead(g: GameState): void {
   const w = g.world;
   const plain: NPC[] = [], notable: NPC[] = [];
   for (const k in w.npcs) {
@@ -885,7 +901,11 @@ function purgeDead(g: GameState, _day: number): void {
 }
 /** 清掉指向已消失之人的关系（偶尔做一次即可） */
 export function pruneRefs(g: GameState): void {
-  const npcs = g.world.npcs;
+  const npcs = g.world.npcs, sim = simOf(g);
+  // 死的人不多时不必劳师动众
+  if ((g.world.dead || 0) - (sim.purged ?? 0) < 60) return;
+  sim.purged = g.world.dead || 0;
+  purgeDead(g);
   for (const n of aliveNpcs(g)) {
     for (const k in n.rel) if (!npcs[k] || !npcs[k].alive) delete n.rel[k];
     if (n.disciples.length) n.disciples = n.disciples.filter(id => npcs[id]);
@@ -905,7 +925,10 @@ export function spawnGenius(g: GameState, world: number): NPC {
 }
 /** 隐世高人出山 */
 export function spawnHiddenMaster(g: GameState, world: number): NPC {
-  const cap = WORLDS[world].capRealm;
+  // 不高于本界现有的最强者，免得凭空多出一位镇压一界的人物
+  let top = 0;
+  for (const x of aliveNpcs(g)) if (worldOfNpc(x) === world && x.realm > top) top = x.realm;
+  const cap = Math.min(WORLDS[world].capRealm - 1, top);
   const n = spawnNpc(g, { world, realm: Math.max(0, cap - ri(g, 0, 1)), talent: ri(g, 70, 95), tag: 'hidden' });
   n.fame += 15; n.gear = Math.max(n.gear, 1.4);
   npcBio(n, curDay(g), '隐居多年，一朝出山，震动四方。');

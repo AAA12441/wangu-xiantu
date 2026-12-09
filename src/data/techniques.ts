@@ -147,11 +147,11 @@ const BASIC: TechDef[] = [
 const WORLD0: TechDef[] = [
   // 散修盟
   t('zaqi_guiyuan', '杂气归元诀', 'main', 2, 'sect:sanxiu', '散修前辈为杂灵根者摸索出的野路子，诸气混炼，不分彼此。灵根越杂修炼越快，每多一条灵根速度 +8%。',
-    { cult: 0.95, mods: { mpPct: 0.03 }, special: 'mixed_root' }),
+    { path: 'spell', cult: 0.95, mods: { mpPct: 0.03 }, special: 'mixed_root' }),
   t('youfang_bu', '游方步', 'move', 1, 'sect:sanxiu shop', '走南闯北的散修人人都会的逃命步法。施展后两回合内大幅提升闪避。',
     { skill: sk('buff', 'self', 'wind', 'wind', 0, 0.05, 4, st('evade', 1, 2, 0.3)) }),
   t('tanzhi_lingguang', '弹指灵光', 'attack', 2, 'sect:sanxiu shop', '不拘属性，将灵力压成一点弹出。无灵根之限，谁都能用，谁用都不算强。',
-    { elem: 'phys', skill: one('phys', 'bolt', 1.3, 0.05, 0) }),
+    { elem: 'phys', path: 'spell', skill: one('phys', 'bolt', 1.3, 0.05, 0) }),
   t('lianxi_shu', '敛息术', 'aux', 2, 'sect:sanxiu shop', '散修立身之本：把气息收得像个凡人。可隐藏境界，被强者盯上、遭人劫杀的几率大减。',
     { mods: { dodge: 0.01 }, special: 'conceal' }),
   t('shifu_shu', '石肤术', 'defense', 2, 'sect:sanxiu', '皮肤泛起岩石纹理，三回合内受到的伤害有一部分反震回去。',

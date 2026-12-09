@@ -90,6 +90,6 @@ export function createWorld(g: GameState): void {
   initMarkets(g);
   census(g);
   // 各子系统错开结算日，避免同一天扎堆
-  sim.day = day; sim.evt = day; sim.sect = day + 7 - 30; sim.mkt = day + 14 - 30; sim.pop = day + 21 - 30; sim.due = day;
+  sim.day = day; sim.evt = day; sim.sect = day + 6 - 30; sim.mkt = day + 12 - 30; sim.pop = day + 18 - 30; sim.due = day;
   addHistory(g, { day, kind: 'era', major: true, text: `天元纪年伊始，诸界处于「${ERAS[w.era.id].name}」：${ERAS[w.era.id].desc}` });
 }

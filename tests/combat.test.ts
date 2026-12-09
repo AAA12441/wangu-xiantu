@@ -158,7 +158,6 @@ describe('战斗引擎', () => {
       rates[t] = winRate(setupOf([plain('甲', 0, 20, { isPlayer: true, traits: [t] })], [plain('乙', 1, 20)]));
     }
     // 明显的强力特性应当提高胜率
-    console.log(base, JSON.stringify(rates));
     for (const t of ['undying', 'first_strike', 'regen4', 'pierce40', 'extra_turn', 'adv_all', 'stun_open', 'reflect15']) expect(rates[t]).toBeGreaterThan(base);
     // 逃跑必成
     const fb = createBattle(setupOf([plain('甲', 0, 1, { isPlayer: true, traits: ['flee_sure'] })], [plain('乙', 1, 40)]), 3);

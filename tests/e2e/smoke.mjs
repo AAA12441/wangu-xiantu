@@ -1,0 +1,31 @@
+// 端到端冒烟：390×844（iPhone 竖屏）走一遍 新游戏 → 修炼 → 各标签页 → 世界地图 → 战斗/事件弹窗处理。
+// 用法：先 `npx vite --port 5190`，再 `node tests/e2e/smoke.mjs [输出目录]`
+import { createRequire } from 'node:module';
+const { chromium } = createRequire(import.meta.url)('playwright');
+const URL = process.env.URL ?? 'http://localhost:5190/', OUT = process.argv[2] ?? 'e2e-shots';
+import fs from 'node:fs'; fs.mkdirSync(OUT, { recursive: true });
+const browser = await chromium.launch(); const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+const errors = []; page.on('pageerror', e => errors.push('pageerror: ' + e.message)); page.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
+const shot = async n => { await page.waitForTimeout(500); await page.screenshot({ path: `${OUT}/${n}.png` }); };
+const click = async (text, opt = {}) => { const el = page.getByRole('button', { name: text, exact: opt.exact ?? false }).first(); await el.click({ timeout: 4000 }); await page.waitForTimeout(250); };
+/** 处理所有弹窗：事件选第一个选项、战斗点自动、其余点主按钮 */
+async function drain(max = 12) {
+  for (let i = 0; i < max; i++) {
+    const mask = page.locator('.mask'); if (!(await mask.count())) return;
+    const battle = page.locator('.mask canvas'); if (await battle.count()) { const start = page.getByRole('button', { name: /开战|开始/ }).first(); if (await start.count()) await start.click().catch(() => {}); const auto = page.getByRole('button', { name: /自动/ }).first(); if (await auto.count()) await auto.click().catch(() => {}); await page.waitForTimeout(4000); const done = page.getByRole('button', { name: /继续|离开|确定|结束|收下/ }).first(); if (await done.count()) await done.click().catch(() => {}); continue; }
+    const b = page.locator('.mask .dlg .btn:not([disabled])').first(); if (await b.count()) await b.click().catch(() => {}); await page.waitForTimeout(300);
+  }
+}
+await page.goto(URL); await page.waitForTimeout(1500); await shot('01_title');
+await click('新的旅程'); await click('开始'); await page.waitForTimeout(500); await shot('02_create');
+await click('出身'); await shot('03_create_origin'); await click('踏上仙途'); await page.waitForTimeout(1500); console.log('after start:', errors.join(' || ').slice(0, 800), (await page.locator('body').innerText()).slice(0, 120)); await drain(); await shot('04_home');
+await click('打坐修炼'); await page.locator('.hud .speed button').nth(4).click(); await page.waitForTimeout(5000); await drain(); await shot('05_cultivating');
+await click('世界', { exact: true }); await page.waitForTimeout(1200); await shot('06_world');
+await click('角色', { exact: true }); await shot('07_char'); await click('储物袋'); await shot('08_bag'); await click('返回');
+await click('功法'); await shot('09_techs'); await click('返回');
+await click('宗门', { exact: true }); await shot('10_sect');
+await click('更多', { exact: true }); await shot('11_more'); await click('天下榜单'); await shot('12_rank'); await click('返回');
+await click('百科'); await shot('13_codex'); await click('返回'); await click('设置与存档'); await shot('14_settings'); await click('返回');
+await click('修行', { exact: true }); await click('探索'); await page.waitForTimeout(800); await shot('15_explore'); await drain();
+await click('突破'); await shot('16_break'); await click('返回');
+console.log(errors.length ? errors.join('\n') : '无页面错误'); await browser.close(); process.exit(errors.length ? 1 : 0);

@@ -75,6 +75,18 @@ function assortment(region: string): Map<string, Cand> {
   return m;
 }
 
+const CAT_LIST = new Map<string, Cand[]>();
+/** 某坊市经营的某类货品 */
+function catList(region: string, cat: ItemCat): Cand[] {
+  const key = region + '|' + cat;
+  let l = CAT_LIST.get(key);
+  if (!l) {
+    l = [];
+    for (const c of assortment(region).values()) if (ITEM[c.id]?.cat === cat) l.push(c);
+    CAT_LIST.set(key, l);
+  }
+  return l;
+}
 /** 地区系数：产地便宜、偏远之地昂贵 */
 function regionMod(region: string, d: ItemDef): number {
   const r = REGION[region];
@@ -119,12 +131,12 @@ function targetOf(region: string, d: ItemDef): number {
 }
 /** 每成交一件对供需压力的推动 */
 const stepOf = (region: string, d: ItemDef) => 0.5 / Math.max(4, targetOf(region, d));
-/** 同界有货的坊市里最便宜的进货价（没有则 Infinity） */
+/** 同界经营此货的坊市里最便宜的进货价（没有则 Infinity） */
 function cheapestBuy(g: GameState, world: number, d: ItemDef): number {
   let best = Infinity;
   for (const id of marketsOfWorld(world)) {
     const m = g.world.markets[id];
-    if (!m || !(m.stock[d.id] > 0)) continue;
+    if (!m || !assortment(id).has(d.id)) continue;
     const b = buyAt(g, id, d, pressOf(m, d.id));
     if (b < best) best = b;
   }
@@ -219,9 +231,8 @@ export function pressCat(g: GameState, world: number, cat: ItemCat, delta: numbe
   for (const id of marketsOfWorld(world)) {
     const m = g.world.markets?.[id];
     if (!m) continue;
-    for (const c of assortment(id).values()) {
-      const d = ITEM[c.id];
-      if (!d || d.cat !== cat || (pred && !pred(d))) continue;
+    for (const c of catList(id, cat)) {
+      if (pred && !pred(ITEM[c.id])) continue;
       m.press[c.id] = clamp((m.press[c.id] ?? 0) + delta, -1, 1);
     }
   }
@@ -233,8 +244,7 @@ export function npcTrade(g: GameState, region: string, cat: ItemCat, delta: numb
   const at = g.world.markets?.[region] ? region : WORLD_HUB[r.world];
   const m = g.world.markets?.[at];
   if (!m) return;
-  const list: Cand[] = [];
-  for (const c of assortment(at).values()) if (ITEM[c.id]?.cat === cat) list.push(c);
+  const list = catList(at, cat);
   if (!list.length) return;
   const c = list[Math.floor(rand(g) * list.length)];
   m.press[c.id] = clamp((m.press[c.id] ?? 0) + delta, -1, 1);
@@ -259,27 +269,25 @@ function producerMul(g: GameState, world: number, cat: ItemCat): number {
   if (!any) return 0.8;
   return clamp(0.55 + lv * 0.035, 0.55, 1.5);
 }
-function restock(g: GameState, region: string, m: MarketState, full: boolean): void {
+function restock(g: GameState, region: string, m: MarketState, full: boolean, mulCache: Map<string, number>): void {
   const world = REGION[region].world;
-  const mul: Partial<Record<ItemCat, number>> = {};
-  for (const c of assortment(region).values()) {
+  const asm = assortment(region);
+  for (const c of asm.values()) {
     const d = ITEM[c.id];
-    if (!d) continue;
-    const pm = mul[d.cat] ?? (mul[d.cat] = producerMul(g, world, d.cat));
+    const key = world + d.cat;
+    let pm = mulCache.get(key);
+    if (pm === undefined) { pm = producerMul(g, world, d.cat); mulCache.set(key, pm); }
     const target = Math.max(1, Math.round(c.target * pm));
     const cur = m.stock[c.id] ?? 0;
-    // 稀有货不一定到货
-    const arrive = rand(g) < (c.black ? 0.6 : 0.9);
-    let next = cur;
-    if (cur < target) { if (arrive) next = full ? target : cur + Math.ceil((target - cur) * 0.5); }
-    else if (cur > target) next = cur - Math.ceil((cur - target) * 0.3);
-    m.stock[c.id] = next;
-    // 缺货推高价格，积压压低价格
-    if (!full && cur === 0 && !arrive) m.press[c.id] = clamp((m.press[c.id] ?? 0) + 0.08, -1, 1);
+    if (cur === target) continue;
+    if (cur > target) { m.stock[c.id] = cur - Math.ceil((cur - target) * 0.3); continue; }
+    // 稀有货不一定到货；缺货推高价格
+    if (rand(g) < (c.black ? 0.6 : 0.9)) m.stock[c.id] = full ? target : cur + Math.ceil((target - cur) * 0.5);
+    else if (!full && cur === 0) m.press[c.id] = clamp((m.press[c.id] ?? 0) + 0.08, -1, 1);
   }
   // 不经营的货（玩家卖入的）慢慢被消化
   for (const id in m.stock) {
-    if (assortment(region).has(id)) continue;
+    if (asm.has(id)) continue;
     const left = Math.floor(m.stock[id] * 0.6);
     if (left > 0) m.stock[id] = left; else delete m.stock[id];
   }
@@ -289,9 +297,9 @@ function restock(g: GameState, region: string, m: MarketState, full: boolean): v
 export function initMarkets(g: GameState): void {
   g.world.markets = {};
   for (const id of marketRegions()) {
-    const m: MarketState = { stock: {}, press: {}, restock: g.day + 30 };
+    const m: MarketX = { stock: {}, press: {}, restock: g.day + 30, last: g.day };
     g.world.markets[id] = m;
-    restock(g, id, m, true);
+    restock(g, id, m, true, new Map());
     for (const c of assortment(id).values()) m.press[c.id] = Math.round((rand(g) * 0.3 - 0.15) * 100) / 100;
   }
 }
@@ -310,43 +318,76 @@ export function census(g: GameState): void {
   if (!(sim.baseMoney > 0)) { sim.baseMoney = Math.max(1, g.world.money); sim.baseRatio = Math.max(0.05, sim.ratio); }
 }
 
-/** 坊市结算：供需回归、补货、事件影响、物价指数。elapsed 为距上次结算的天数。 */
-export function tickMarkets(g: GameState, day: number, elapsed: number): void {
-  const w = g.world, sim = simOf(g);
-  const months = elapsed / 30;
-  const keep = Math.pow(1 - CFG.econ.revert, months);
-  for (const id of marketRegions()) {
-    const m = w.markets[id];
-    if (!m) continue;
-    for (const k in m.press) {
-      const v = m.press[k] * keep;
-      if (Math.abs(v) < 0.004) delete m.press[k]; else m.press[k] = v;
-    }
-    if (day >= m.restock) { restock(g, id, m, elapsed >= 360); m.restock = day + 30; }
-  }
-  // 持续性事件对供需的推动（按月累加，封顶三个月的量）
-  const k = Math.min(3, months);
+interface Push { cat: ItemCat; d: number; pred?: (d: ItemDef) => boolean }
+const isHeal = (d: ItemDef) => d.use?.t === 'heal';
+const isHealMp = (d: ItemDef) => d.use?.t === 'heal' || d.use?.t === 'mp';
+const isXp = (d: ItemDef) => d.use?.t === 'xp';
+const isLingshiOre = (d: ItemDef) => d.id === 'lingshi_ore';
+/** 持续性事件与宗门战争对各界供需的每月推动 */
+function worldPushes(g: GameState, day: number): Push[][] {
+  const w = g.world;
+  const out: Push[][] = WORLDS.map(() => []);
   for (const ev of w.events) {
     if (ev.until <= day) continue;
     const ws = ev.world !== undefined ? [ev.world] : ev.region && REGION[ev.region] ? [REGION[ev.region].world] : [];
     if (ev.kind === 'world_war' && typeof ev.data?.w2 === 'number') ws.push(ev.data.w2);
     for (const wd of ws) {
+      const o = out[wd];
+      if (!o) continue;
       switch (ev.kind) {
-        case 'world_war': pressCat(g, wd, 'pill', 0.07 * k); pressCat(g, wd, 'talisman', 0.06 * k); pressCat(g, wd, 'ore', 0.04 * k); break;
-        case 'demon_invasion': pressCat(g, wd, 'pill', 0.05 * k); pressCat(g, wd, 'talisman', 0.05 * k); break;
-        case 'beast_tide': pressCat(g, wd, 'core', -0.07 * k); pressCat(g, wd, 'pill', 0.03 * k, d => d.use?.t === 'heal'); break;
-        case 'secret': case 'ruin': pressCat(g, wd, 'pill', 0.06 * k, d => d.use?.t === 'heal' || d.use?.t === 'mp'); break;
-        case 'qi_drought': pressCat(g, wd, 'pill', 0.05 * k, d => d.use?.t === 'xp'); pressCat(g, wd, 'herb', 0.04 * k); break;
-        case 'qi_revive': pressCat(g, wd, 'herb', -0.05 * k); break;
-        case 'price_surge': pressCat(g, wd, 'ore', 0.05 * k, d => d.id === 'lingshi_ore'); break;
+        case 'world_war': o.push({ cat: 'pill', d: 0.07 }, { cat: 'talisman', d: 0.06 }, { cat: 'ore', d: 0.04 }); break;
+        case 'demon_invasion': o.push({ cat: 'pill', d: 0.05 }, { cat: 'talisman', d: 0.05 }); break;
+        case 'beast_tide': o.push({ cat: 'core', d: -0.07 }, { cat: 'pill', d: 0.03, pred: isHeal }); break;
+        case 'secret': case 'ruin': o.push({ cat: 'pill', d: 0.06, pred: isHealMp }); break;
+        case 'qi_drought': o.push({ cat: 'pill', d: 0.05, pred: isXp }, { cat: 'herb', d: 0.04 }); break;
+        case 'qi_revive': o.push({ cat: 'herb', d: -0.05 }); break;
+        case 'price_surge': o.push({ cat: 'ore', d: 0.05, pred: isLingshiOre }); break;
         default: break;
       }
     }
   }
   // 宗门战争：丹药与矿材（法器）需求上升
-  for (const id in w.sects) {
-    const s = w.sects[id];
-    if (s.alive && s.war) { pressCat(g, s.world, 'pill', 0.02 * k); pressCat(g, s.world, 'ore', 0.015 * k); }
+  const wars: number[] = WORLDS.map(() => 0);
+  for (const id in w.sects) { const s = w.sects[id]; if (s.alive && s.war) wars[s.world]++; }
+  for (let wd = 0; wd < wars.length; wd++) {
+    const n = Math.min(4, wars[wd]);
+    if (n > 0) out[wd].push({ cat: 'pill', d: 0.02 * n }, { cat: 'ore', d: 0.015 * n });
+  }
+  return out;
+}
+type MarketX = MarketState & { last?: number };
+
+/**
+ * 坊市结算：供需回归、事件影响、补货、物价指数。
+ * 分层：玩家所在世界的坊市每月结算，其余世界每季结算（各自按累计天数一次算清）。
+ */
+export function tickMarkets(g: GameState, day: number, elapsed: number): void {
+  const w = g.world, sim = simOf(g);
+  const mulCache = new Map<string, number>();
+  const pushes = worldPushes(g, day);
+  const pw = REGION[g.player?.loc ?? '']?.world ?? -1;
+  for (const id of marketRegions()) {
+    const m = w.markets[id] as MarketX | undefined;
+    if (!m || day < m.restock) continue;
+    const world = REGION[id].world;
+    const el = Math.max(1, day - (m.last ?? day - elapsed));
+    m.last = day;
+    const months = el / 30;
+    const keep = Math.pow(1 - CFG.econ.revert, months);
+    for (const k in m.press) {
+      const v = m.press[k];
+      if (v !== 0) m.press[k] = Math.abs(v * keep) < 0.002 ? 0 : v * keep;
+    }
+    // 按月累加，封顶三个月的量
+    const k = Math.min(3, months);
+    for (const p of pushes[world]) {
+      for (const c of catList(id, p.cat)) {
+        if (p.pred && !p.pred(ITEM[c.id])) continue;
+        m.press[c.id] = clamp((m.press[c.id] ?? 0) + p.d * k, -1, 1);
+      }
+    }
+    restock(g, id, m, el >= 360, mulCache);
+    m.restock = day + (world === pw ? 30 : 90);
   }
   // 物价指数：随人均富裕度缓慢漂移，时代与灵石风波叠加其上
   let target = clamp(Math.pow(Math.max(0.05, sim.ratio / Math.max(0.05, sim.baseRatio)), 0.5), 0.6, 2.2);

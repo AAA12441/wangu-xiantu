@@ -94,6 +94,10 @@ export class BattleScene {
         v.x = Math.round(base + edge * zig);
         v.y = Math.round(top + (bottom - top) * t);
         this.measure(v);
+        // 大体型立绘不越过中线、不出画面
+        const half = Math.round(v.bodyW / 2);
+        if (side === 0) v.x = Math.max(half + 2, Math.min(v.x, Math.round(w / 2) - half + 8));
+        else v.x = Math.min(w - half - 2, Math.max(v.x, Math.round(w / 2) + half - 8));
       });
     }
   }
@@ -130,7 +134,7 @@ export class BattleScene {
       if (bottom > top) res = { top, bottom: bottom + 1, left, right: right + 1 };
     } catch { res = null; }
     this.bboxCache.set(id, res);
-    for (const v of this.views) if (v.spec.art === id) this.measure(v);
+    if (res) this.layout(this.w, this.h);
     this.hooks.changed();
     return res;
   }

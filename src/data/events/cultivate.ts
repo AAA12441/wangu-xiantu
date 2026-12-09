@@ -1,7 +1,7 @@
 // 修炼事件：闭关中的顿悟、心魔、走火与不速之客。
 import type { EventDef } from '../../core/types';
 import {
-  c, o, item, loot, ls, xp, ins, inj, hp, life, attr, mood, demon, karma, rel, tech,
+  c, o, item, loot, ls, xp, ins, inj, hp, life, attr, mood, demon, karma, rel, rep, tech,
   fight, flag, days, found, law, npc, later,
 } from './dsl';
 
@@ -34,7 +34,7 @@ export const CULTIVATE_EVENTS: EventDef[] = [
         o(4, '你以为自己接纳了它，其实是它吞没了你一角。', [demon(12), mood(-10)], { heart: -0.03 }),
       ], { hint: '以道心定胜负' }),
       c('挥剑斩之', [
-        o(4, '剑光过处，镜像碎裂。它还会回来，但不是今天。', [demon(-10), hp(-0.1)], { power: 0.03, heart: 0.01 }),
+        o(4, '剑光过处，镜像碎裂。它还会回来，但不是今天。', [demon(-10), hp(-0.1)], { power: 0.2, heart: 0.01 }),
         o(3, '每一剑都砍在自己身上。你吐血出定，经脉受创。', [demon(6), inj(30)]),
       ]),
       c('服下清心丹，强行退出入定', [
@@ -169,8 +169,8 @@ export const CULTIVATE_EVENTS: EventDef[] = [
           [fight('human', 0, 'elite', [loot('human', 2), ls(0.3), ins(4)], [inj(40), ls(-0.4)], { title: '窥关贼' })]),
       ]),
       c('放出全部威压，喝问来者', [
-        o(4, '蛛丝骤然断开，洞外一阵枝叶乱响，那人逃了。', [mood(3)], { power: 0.08 }),
-        o(3, '你的威压反倒让对方摸清了底细。「不过如此。」洞门被一脚踹开。', [fight('human', 2, 'elite', [loot('human', 2), ls(0.3)], [inj(45), ls(-0.5)])], { power: -0.08 }),
+        o(4, '蛛丝骤然断开，洞外一阵枝叶乱响，那人逃了。', [mood(3)], { power: 0.5 }),
+        o(3, '你的威压反倒让对方摸清了底细。「不过如此。」洞门被一脚踹开。', [fight('human', 2, 'elite', [loot('human', 2), ls(0.3)], [inj(45), ls(-0.5)])], { power: -0.5 }),
       ]),
       c('不动声色，暗中加固禁制', [
         o(4, '对方试探了七八次，始终摸不透深浅，终于退去。', [ls(-0.05), xp(10)]),

@@ -432,14 +432,18 @@ export interface BattleSetup {
 }
 export interface BattleResult { outcome: 'win' | 'lose' | 'flee' | 'talk' | 'yield'; hpLeft: number; mpLeft: number; turns: number; killed: number[]; }
 
-// 秘境
-export type RoomKind = 'battle' | 'elite' | 'treasure' | 'trap' | 'event' | 'merchant' | 'rest' | 'boss' | 'hidden' | 'legacy' | 'herb';
-export interface SecretRoom { id: number; floor: number; col: number; kind: RoomKind; next: number[]; done?: boolean; seen?: boolean; }
+// 秘境：程序生成的瓦片地牢（迷雾探索）
+export type SecretObjKind = 'enemy' | 'elite' | 'boss' | 'chest' | 'herb' | 'ore' | 'trap' | 'altar' | 'spring' | 'legacy' | 'stairs' | 'exit' | 'rival';
+export interface SecretObj { id: number; x: number; y: number; kind: SecretObjKind; beast?: string; done?: boolean; hidden?: boolean }
 export interface SecretRun {
-  name: string; region: string; lv: number; theme: string; seed: number;
-  rooms: SecretRoom[]; at: number; floors: number;
-  loot: { items: Record<string, number>; lingshi: number };
-  /** 秘境内临时增益 */ boons: string[]; over?: boolean; eventId?: number;
+  name: string; region: string; lv: number;
+  /** 主题：ruin 古迹 / cave 洞窟 / forest 秘林 / demon 魔窟 / star 星墟 */ theme: 'ruin' | 'cave' | 'forest' | 'demon' | 'star';
+  seed: number; floor: number; floors: number;
+  w: number; h: number; /** 0 墙 1 地面 2 水/障碍 */ tiles: number[]; /** 迷雾：0 未知 1 已见 */ seen: number[];
+  px: number; py: number; objs: SecretObj[]; nextObj: number;
+  loot: { items: Record<string, number>; lingshi: number; equips: { def: string; q: number }[] };
+  /** 秘境内临时增益 id */ boons: string[]; steps: number; entered: number; eventId?: number;
+  /** 正在进行的战斗对应的对象 id */ fighting?: number;
 }
 
 // 弹窗队列：需要玩家处理的事项，存在时时间暂停

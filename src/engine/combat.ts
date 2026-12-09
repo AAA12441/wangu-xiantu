@@ -880,14 +880,14 @@ export function makeDummySetup(): BattleSetup {
     { id: 's6', name: '燃血诀', skill: { power: 3.2, mp: 0.1, cd: 5, target: 'one', kind: 'dmg', elem: 'fire', fx: 'flame', hpCost: 0.15, lifeCost: 1, status: { id: 'burn', chance: 1, turns: 3 } } },
   ];
   const pet = dummyFighter('小白', 0, 20, 'ice', { isBeast: true, pet: true, art: 'beast_wolf' });
-  const boss = dummyFighter('覆海蛟龙', 1, 23, 'water', { isBeast: true, boss: true, art: 'boss_dragon', traits: ['regen3'] });
-  boss.stats = { ...boss.stats, hp: boss.stats.hp * 2.2 };
+  const boss = dummyFighter('覆海蛟龙', 1, 21, 'water', { isBeast: true, boss: true, art: 'boss_dragon' });
+  boss.stats = { ...boss.stats, hp: Math.round(boss.stats.hp * 1.5) };
   boss.skills = [
     { id: 'b1', name: '怒涛', skill: { power: 1.5, mp: 0.05, cd: 1, target: 'one', kind: 'dmg', elem: 'water', fx: 'wave' } },
     { id: 'b2', name: '寒潮吐息', skill: { power: 1.0, mp: 0.08, cd: 2, target: 'all', kind: 'dmg', elem: 'ice', fx: 'frost', status: { id: 'slow', chance: 0.5, turns: 2 } } },
     { id: 'b3', name: '龙威', skill: { power: 0, mp: 0.06, cd: 4, target: 'all', kind: 'debuff', elem: 'soul', fx: 'soul', status: { id: 'fear', chance: 0.7, turns: 2 } } },
   ];
-  const wolf = dummyFighter('啸月妖狼', 1, 19, 'wind', { isBeast: true, art: 'beast_wolf', traits: ['poison_hit'] });
+  const wolf = dummyFighter('啸月妖狼', 1, 17, 'wind', { isBeast: true, art: 'beast_wolf', traits: ['poison_hit'] });
   return {
     id: 1, title: '寒潭蛟龙', kind: 'boss', allies: [me, pet], enemies: [boss, wolf], bg: 'scene_cave',
     canFlee: true, canTalk: false, lethal: true, terrain: { name: '寒潭', elem: 'water', pct: 0.15 }, win: [], lose: [], region: '',

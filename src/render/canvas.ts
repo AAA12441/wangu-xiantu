@@ -1,9 +1,11 @@
 // 像素画布公共工具：创建硬边缘画布、按容器尺寸自适应整数缩放、动画循环、画质档位。
 export type Quality = 'low' | 'mid' | 'high';
 export const QUALITY = { low: { particles: 0.3, fps: 24, weather: false, light: false }, mid: { particles: 0.65, fps: 30, weather: true, light: true }, high: { particles: 1, fps: 60, weather: true, light: true } } as const;
-let quality: Quality = 'mid';
+// 画质为设备级设置，保存在 localStorage，不进存档
+const saved = (() => { try { return localStorage.getItem('wgxt_quality'); } catch { return null; } })();
+let quality: Quality = saved === 'low' || saved === 'high' || saved === 'mid' ? saved : 'mid';
 export const getQuality = () => quality;
-export const setQuality = (q: Quality) => { quality = q; };
+export const setQuality = (q: Quality) => { quality = q; try { localStorage.setItem('wgxt_quality', q); } catch { /* 隐私模式 */ } };
 /** 让 canvas 的内部分辨率为「逻辑像素」，再由 CSS 放大（image-rendering: pixelated）。返回逻辑宽高与缩放。 */
 export function fitCanvas(cv: HTMLCanvasElement, cssW: number, cssH: number, targetLogicalW: number): { w: number; h: number; scale: number } {
   const scale = Math.max(1, Math.round(cssW / targetLogicalW));
