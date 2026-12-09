@@ -68,14 +68,14 @@ export function npcFighter(g: GameState, n: NPC, side: 0 | 1): FighterSpec {
 }
 export function beastFighter(g: GameState, id: string, lv: number, rank: 'normal' | 'elite' | 'boss' = 'normal'): FighterSpec {
   const b = BEAST[id] ?? BEASTS[0]; lv = clamp(Math.round(lv), 0, MAX_LV);
-  const k = rank === 'boss' ? { p: 1.25, hp: 3 } : rank === 'elite' ? { p: 1.1, hp: 1.6 } : { p: 0.8, hp: 0.9 };
+  const k = rank === 'boss' ? { p: 1.25, hp: 3 } : rank === 'elite' ? { p: 1.0, hp: 1.4 } : { p: 0.8, hp: 0.9 };
   const P = powerAtLv(lv) * k.p, s = statsFromPower(P, { hp: b.hp * k.hp, atk: b.atk, def: b.def, spd: b.spd }, lv);
   const { realm } = fromLv(lv);
   return { name: beastName(b.id, lv, rank), side: 1, art: rank === 'boss' && b.bossArt ? b.bossArt : b.art, isBeast: true, lv, realm, stats: s, skills: b.skills.map((x, i) => ({ id: b.id + i, name: x.name, skill: x.skill })), elem: b.elem, boss: rank === 'boss' };
 }
 export function humanFighter(g: GameState, lv: number, rank: 'normal' | 'elite' | 'boss' = 'normal', name?: string): FighterSpec {
   lv = clamp(Math.round(lv), 0, MAX_LV); const { realm } = fromLv(lv), sex = chance(g, 0.5) ? 1 : 0;
-  const k = rank === 'boss' ? 1.3 : rank === 'elite' ? 1.12 : 0.85, s = statsFromPower(powerAtLv(lv) * k, { hp: rank === 'boss' ? 2.2 : 1 }, lv);
+  const k = rank === 'boss' ? 1.3 : rank === 'elite' ? 1.0 : 0.85, s = statsFromPower(powerAtLv(lv) * k, { hp: rank === 'boss' ? 2.2 : rank === 'elite' ? 1.25 : 1 }, lv);
   const elem = pick(g, ['metal', 'wood', 'water', 'fire', 'earth', 'dark', 'thunder', 'wind'] as DmgElem[]);
   return { name: name ?? genName(g, sex as 0 | 1), side: 1, art: `portrait_${sex ? 'f' : 'm'}_${String(ri(g, 1, 16)).padStart(2, '0')}`, lv, realm, stats: s, skills: pickSkills(ri(g, 1, 1e9), realm, elem, undefined), elem, boss: rank === 'boss' };
 }
@@ -89,10 +89,10 @@ export function startBattle(g: GameState, spec: EnemySpec, o: BattleOpts = {}): 
   if (spec.kind === 'npc' && npcId !== undefined && g.world.npcs[npcId]?.alive) enemies.push(npcFighter(g, g.world.npcs[npcId], 1));
   else if (spec.kind === 'human' || spec.kind === 'npc') { npcId = undefined; for (let i = 0; i < n; i++) enemies.push(humanFighter(g, lv - (i ? 2 : 0), i ? 'normal' : rank, i ? undefined : spec.name)); }
   else { isBeast = true; const id = BEAST[spec.kind] ? spec.kind : reg?.beasts?.length ? pick(g, reg.beasts) : pick(g, BEASTS).id; for (let i = 0; i < n; i++) { const f = beastFighter(g, id, lv - (i ? 1 : 0), i ? 'normal' : rank); if (spec.name && !i) f.name = spec.name; enemies.push(f); } }
-  const allies: FighterSpec[] = [];
+  const allies: FighterSpec[] = [playerFighter(g)];
   // 灵兽与同在此地的至交助战
   const pet = p.pets.find(x => x.uid === p.activePet); if (pet && BEAST[pet.beast]) { const f = beastFighter(g, pet.beast, Math.min(plv, pet.lv), 'normal'); f.side = 0; f.pet = true; f.name = pet.name; allies.push(f); }
-  if (o.allies !== false && o.kind !== 'spar' && o.kind !== 'arena') { const helper = Object.keys(p.rel).map(id => g.world.npcs[+id]).find(x => x && x.alive && x.loc === region && x.id !== npcId && willHelp(g, x)); if (helper && allies.length < 2) allies.push(npcFighter(g, helper, 0)); }
+  if (o.allies !== false && o.kind !== 'spar' && o.kind !== 'arena') { const helper = Object.keys(p.rel).map(id => g.world.npcs[+id]).find(x => x && x.alive && x.loc === region && x.id !== npcId && willHelp(g, x)); if (helper && allies.length < 3) allies.push(npcFighter(g, helper, 0)); }
   const lethal = o.lethal ?? (o.kind !== 'spar' && o.kind !== 'arena');
   const setup: BattleSetup = {
     id: g.nextUid++, title: o.title ?? (isBeast ? `遭遇${enemies[0].name}` : `与${enemies[0].name}交手`), kind: o.kind ?? (rank === 'boss' ? 'boss' : isBeast ? 'beast' : 'duel'),

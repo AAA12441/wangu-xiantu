@@ -62,6 +62,7 @@ function checkKarma(g: GameState): boolean {
   return fired;
 }
 /** 按当前行动抽取随机事件 */
+const WE_KINDS = ['beast_tide', 'demon_invasion', 'world_war', 'secret', 'qi_revive', 'qi_drought'];
 function rollEvents(g: GameState, dt: number): boolean {
   const p = g.player, reg = REGION[p.loc], k = (rate: number) => chance(g, 1 - Math.pow(1 - rate, dt));
   if (p.activity.kind === 'travel') {
@@ -69,6 +70,10 @@ function rollEvents(g: GameState, dt: number): boolean {
     if (k(0.035)) { if (chance(g, 0.35) && danger > 0) { startBattle(g, { kind: 'beast', lv: danger + (chance(g, 0.3) ? 1 : -1) }, { title: '路遇妖兽', region: dest?.beasts?.length ? dest.id : p.loc }); return true; } return triggerEvent(g, 'travel'); }
     return false;
   }
+  // 世界事件波及：给事件条件用的标记（we_*），并有小概率卷入其中
+  const w = reg?.world ?? 0; let wf = false;
+  for (const kind of WE_KINDS) { const on = g.world.events.some(e => e.kind === kind && e.until > g.day && (e.region ? REGION[e.region]?.world === w : (e.world ?? w) === w)); if (on) { p.flags['we_' + kind] = 1; wf = true; } else delete p.flags['we_' + kind]; }
+  if (wf && k(0.0015) && triggerEvent(g, 'world')) return true;
   if (p.activity.kind === 'cultivate' || p.activity.kind === 'comprehend' || p.activity.kind === 'law') { if (k(0.0028)) return triggerEvent(g, p.caves.some(c => c.region === p.loc) && chance(g, 0.35) ? 'cave' : 'cultivate'); return false; }
   if (p.sect && reg?.sect === p.sect.id && k(0.003)) return triggerEvent(g, 'sect');
   if (reg && (reg.type === 'city' || reg.type === 'town') && k(0.003)) return triggerEvent(g, 'city');
@@ -83,7 +88,7 @@ export function advance(g: GameState, days: number, fast = false): number {
   while (done < days) {
     let dt = Math.min(big, days - done);
     if (p.activity.kind === 'travel') dt = Math.min(dt, Math.max(0.01, p.activity.left));
-    if (p.activity.kind === 'cultivate' && dt > 1 && !xpFull(p)) { /* 接近圆满时缩小步长，圆满即停 */ }
+    const wasFull = xpFull(p), news0 = g.world.news.length;
     g.day += dt; done += dt; g.hour = (g.hour + 5) % 12;
     tickPlayer(g, dt);
     tickRelations(g, dt); tickSect(g, dt); tickCaves(g, dt);
@@ -92,6 +97,9 @@ export function advance(g: GameState, days: number, fast = false): number {
     if (p.flags._pendingDays) delete p.flags._pendingDays;
     if (checkLife(g) || checkKarma(g) || rollEvents(g, dt)) break;
     if (g.prompts.length) break;
+    // 闭关时修为圆满即出关；设置了「重大事件暂停」时遇到大事暂停
+    if (!wasFull && xpFull(p) && p.activity.kind === 'cultivate') { log(g, '修为已至圆满，可以尝试突破。', 'good'); if (fast) break; }
+    if (g.settings.pauseOnNews && g.world.news.slice(news0).some(n => n.major)) { g.settings.speed = 0; break; }
   }
   g.day = Math.round(g.day * 100) / 100;
   return done;
