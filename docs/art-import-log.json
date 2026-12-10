@@ -856,5 +856,1793 @@
   "license": "user-generated",
   "file": "art-sheets",
   "date": "2026-12-10"
+ },
+ "icon_main": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "icon_atk": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "icon_def": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "icon_move": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "icon_aux": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "icon_soul": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "icon_forbid": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "icon_body": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "icon_array": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "sect_0": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "sect_1": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "sect_2": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "sect_3": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "sect_4": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "sect_5": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "sect_6": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "sect_7": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "mapicon_city": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "mapicon_town": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "mapicon_sect": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "mapicon_forest": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "mapicon_mountain": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "mapicon_mine": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "mapicon_cave": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "mapicon_demon": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "mapicon_battlefield": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "mapicon_ruin": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "mapicon_forbidden": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "mapicon_tomb": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "mapicon_island": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "mapicon_star": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "mapicon_rift": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "mapicon_road": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "mapicon_secret": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "mapicon_event": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "mapicon_lock": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "mapicon_player": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "app_icon": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_herb1": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_herb2": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_herb3": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_herb4": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_herb5": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_herb6": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_herb7": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_herb8": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_herb9": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_seed1": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_seed2": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_seed3": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_seed4": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_seed5": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_seed6": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_tr_zhuguo": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_tr_puti": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_tr_lingru": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_tr_shisui": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_tr_hunmu": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_tr_wudaocha": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_tr_jinlian": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_tr_shoutao": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_tr_xiling": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_tr_longxue": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_tr_qinglian": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_tr_ziqi": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_ore1": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_ore2": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_ore3": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_ore4": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_ore5": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_ore6": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_ore7": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_ore8": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_lingshi_ore": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_xianjing_ore": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_core1": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_core2": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_core3": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_core4": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_core5": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_core6": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_core7": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_core8": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_core9": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_shard": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_chaos": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_pill_qi1": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_pill_qi2": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_pill_qi3": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_pill_qi4": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_pill_qi5": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_pill_qi6": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_pill_qi7": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_pill_qi8": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_pill_qi9": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_pill_heal1": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_pill_heal2": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_pill_heal3": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_pill_heal4": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_pill_heal5": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_pill_heal6": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_pill_mp1": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_pill_mp2": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_pill_mp3": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_pill_mp4": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_pill_mp5": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_pill_mp6": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_pill_break4": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_pill_break5": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_pill_break6": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_pill_break7": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_pill_break8": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_pill_break9": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_pill_break10": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_pill_break11": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_pill_break12": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_pill_break13": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_pill_life1": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_pill_life2": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_pill_life3": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_pill_life4": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_pill_detox": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_pill_injury": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_pill_heart": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_pill_found": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_pill_insight": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_pill_trib": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_pill_atk": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_pill_def": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_pill_spd": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_pill_cult1": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_pill_cult2": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_pill_bone": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_pill_wu": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_pill_soul": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_pill_xin": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_tali_fire1": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_tali_fire2": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_tali_fire3": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_tali_fire4": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_tali_thunder1": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_tali_thunder2": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_tali_thunder3": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_tali_thunder4": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_tali_ice1": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_tali_ice2": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_tali_ice3": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_tali_sword1": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_tali_sword2": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_tali_sword3": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_tali_sword4": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_tali_shield1": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_tali_heal1": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_tali_shield2": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_tali_heal2": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_tali_shield3": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_tali_heal3": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_tali_haste": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_tali_seal": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_tali_weak": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_tali_escape": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_array_qi1": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_array_qi2": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_array_qi3": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_array_qi4": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_array_ward1": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_array_ward2": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_array_ward3": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_array_trib1": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_array_trib2": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_array_trib3": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_array_trap1": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_array_trap2": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_array_trap3": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_array_kill1": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_array_kill2": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_array_kill3": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_egg_wolf": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_egg_snake": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_egg_ape": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_egg_bird": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_egg_turtle": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_egg_golem": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_egg_ghost": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_egg_dragon": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_token_shengxian": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_token_shenyu": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_map_fragment": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "it_beast_food": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_sword1": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_sword2": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_sword3": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_sword4": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_sword6": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_sword8": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_sword10": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_blade1": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_blade2": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_blade3": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_blade6": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_blade9": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_staff2": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_staff4": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_staff5": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_staff7": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_fan3": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_fan6": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_whisk5": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_whisk8": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_armor1": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_armor2": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_armor3": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_armor4": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_armor5": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_armor6": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_armor7": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_armor8": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_armor9": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_armor10": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_robe1": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_robe2": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_robe3": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_robe4": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_robe5": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_robe6": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_robe7": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_robe8": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_robe9": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_robe10": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_pendant1": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_pendant3": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_pendant5": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_pendant7": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_pendant9": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_ring2": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_ring4": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_ring6": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_ring8": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_ring10": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_bracelet2": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_bracelet4": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_bracelet6": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_bracelet8": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_boat1": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_boat2": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_boat4": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_boat7": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_boat9": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_gourd3": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_gourd6": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_lotus5": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_lotus8": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_lotus10": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_bag1": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_bag2": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_bag3": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_bag5": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_bag8": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_sring4": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_sring6": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_sring7": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_sring9": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_sring10": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_mirror1": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_mirror5": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_mirror9": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_furnace1": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_furnace2": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_furnace5": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_bell2": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_bell6": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_bell9": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_seal3": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_seal7": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_disc3": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_disc6": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_pagoda4": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_pagoda7": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_pagoda10": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_cauldron4": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_cauldron8": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_hulu4": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_hulu8": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_amulet6": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_crystal8": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "eq_crystal10": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "trib_thunder": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "trib_nine": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "trib_heart": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "trib_five": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "trib_immortal": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "trib_dao": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "trib_chaos": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "trib_emperor": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "trib_ancient": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "bg_break": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "bg_death": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "cover": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "art-sheets",
+  "date": "2026-12-10"
  }
 }
