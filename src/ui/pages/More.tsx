@@ -19,6 +19,7 @@ import { hasMarket } from '../../engine/actions';
 import { Px } from '../kit';
 import { MENU_ICON } from '../skin';
 import { Assets } from '../../render/assets';
+import { VERSION, BUILD_HASH, BUILD_TIME } from '../../version';
 import { getPrefs, setPrefs } from '../prefs';
 
 export function MoreTab() {
@@ -95,7 +96,7 @@ export function SettingsPage() {
       <div className="grid2"><Btn kind="pri" onClick={() => { doSave(); useStore.getState().say('已保存'); }}>立即保存</Btn><Btn onClick={download}>导出存档文件</Btn></div>
       <Btn block className="mt" kind="ghost" onClick={() => ask('保存并返回标题画面？', () => { doSave(); useStore.getState().setGame(null); useStore.getState().setScreen('title'); })}>返回标题</Btn>
     </Panel>
-    <Panel title="关于"><p className="xs dim">万古仙途 · 原创像素修仙。全部美术由仓库内脚本程序化生成，音乐音效为实时合成。素材与许可说明见仓库 THIRD_PARTY_ASSETS.md。</p></Panel>
+    <Panel title="关于" right={`v${VERSION}`}><KV k="版本" v={`v${VERSION}`} /><KV k="构建" v={`${BUILD_HASH}${BUILD_TIME ? ` · ${BUILD_TIME}` : ''}`} /><p className="xs dim">万古仙途 · 原创像素修仙。全部美术由仓库内脚本程序化生成，音乐音效为实时合成。素材与许可说明见仓库 THIRD_PARTY_ASSETS.md。</p></Panel>
     {confirm}
   </Page>;
 }

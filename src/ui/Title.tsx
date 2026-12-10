@@ -1,4 +1,5 @@
 // 标题画面：继续、新游戏、存档槽、导入。
+import { versionLabel } from '../version';
 import { useEffect, useRef, useState } from 'react';
 import { useStore, enterGame } from './store';
 import { Btn, Dialog, useConfirm } from './kit';
@@ -29,7 +30,8 @@ export function Title() {
       <Btn block onClick={() => setShow('load')}>读取存档</Btn>
       <Btn block kind="ghost" onClick={() => file.current?.click()}>导入存档文件</Btn>
       <input ref={file} type="file" accept=".json,.txt,application/json" style={{ display: 'none' }} onChange={e => { const f = e.target.files?.[0]; if (f) void onImport(f); e.target.value = ''; }} />
-      <p className="xs c dim" style={{ textShadow: '1px 1px 0 #000' }}>原创像素修仙 · 纯本地运行 · 存档保存在本机浏览器</p>
+      <p className="xs c" style={{ margin: '0 auto', padding: '1px 8px', background: 'rgba(0,0,0,.55)', color: '#c8c2b0', textShadow: '1px 1px 0 #000' }}>原创像素修仙 · 纯本地运行 · 存档保存在本机浏览器</p>
+      <p className="xs c" style={{ margin: '2px auto 0', padding: '1px 8px', background: 'rgba(0,0,0,.55)', color: '#c8c2b0', textShadow: '1px 1px 0 #000' }}>{versionLabel()}</p>
     </div>
     {show && <Dialog title={show === 'new' ? '选择存档位' : '读取存档'} onClose={() => setShow(null)}>
       <div className="col">{Array.from({ length: CFG.save.slots }, (_, i) => { const s = saves[i]; return <div key={i} className="li" style={{ margin: 0, width: '100%' }}>
