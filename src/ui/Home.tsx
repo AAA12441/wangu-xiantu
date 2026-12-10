@@ -14,6 +14,10 @@ import { ACTIVITY_NAMES, eta } from '../engine/time';
 import { doJump } from './jump';
 import { regionQi } from '../engine/world';
 import { secretsHere, enterSecret } from '../engine/secret';
+import { curSite, siteName, siteSvcs, kindOf, regionMap } from '../engine/sites';
+import { siteAction, exploreSite, moveToSite } from '../engine/siteplay';
+import { envOf, envLabel } from '../engine/env';
+import { SVC_NAMES, type SiteSvc } from '../data/sites';
 
 export function Home() {
   const g = useG(), p = g.player, reg = REGION[p.loc], st = useStore.getState(), rev = useStore(s => s.rev);
@@ -21,6 +25,18 @@ export function Home() {
   const full = xpFull(p), need = xpNeedOf(p), rate = cultRate(g).total, bi = full ? breakInfo(g) : null;
   const tips = g.settings.advisor ? advise(g).slice(0, 2) : [];
   const travel = p.activity.kind === 'travel' ? p.activity : null;
+  const site = curSite(g), atHub = !site || site.core === 'hub', svcs = site && !atHub ? siteSvcs(g, site) : [];
+  const hubId = regionMap(g, p.loc)?.hub;
+  const doSvc = (v: SiteSvc) => {
+    if (!site) return;
+    switch (v) {
+      case 'market': case 'black': case 'beastmarket': case 'library': st.open('market'); return;
+      case 'auction': st.open('auction'); return;
+      case 'sect': st.setTab('sect'); return;
+      case 'portal': st.setTab('world'); return;
+      default: act(x => siteAction(x, site.id, v));
+    }
+  };
   const onInteract = (t: SceneTarget) => {
     switch (t.kind) {
       case 'npc': st.open('npc', t.id); return;
@@ -49,8 +65,9 @@ export function Home() {
     <div className="scene" style={{ height: '42vh', minHeight: 230 }}>
       <LocalSceneView g={g} rev={rev} onInteract={onInteract} />
       <div style={{ position: 'absolute', left: 6, top: 6, pointerEvents: 'none', textShadow: '1px 1px 0 #000,-1px -1px 0 #000' }}>
-        <div className="b">{reg?.name} <span className="xs dim">{REGION_TYPE_NAMES[reg?.type] ?? ''}</span></div>
+        <div className="b">{reg?.name}{site && !atHub ? <span className="gold"> · {siteName(g, site)}</span> : <span className="xs dim"> {REGION_TYPE_NAMES[reg?.type] ?? ''}</span>}</div>
         <div className="xs">{WORLDS[reg?.world ?? 0].name} · 灵气 ×{regionQi(g, p.loc).toFixed(2)} · {shortDate(g.day)}</div>
+        <div className="xs dim">{envLabel(envOf(g))}</div>
       </div>
     </div>
     {travel ? <section className="pn"><h3><span>赶路中</span><small>前往 {REGION[travel.to]?.name}</small></h3><Bar v={travel.total - travel.left} max={travel.total} label={`剩余 ${eta(travel.left)}`} color="var(--gold)" /><p className="xs dim mt">路上可能遭遇奇遇或拦路之人。可在顶部调快时间。</p></section> : <>
@@ -62,11 +79,17 @@ export function Home() {
           <Btn kind={p.activity.kind === 'cultivate' ? 'jade' : undefined} onClick={() => act(x => setActivity(x, { kind: 'cultivate' }))}>打坐修炼</Btn>
           <Btn onClick={() => setRetreat(true)}>闭关</Btn>
           <Btn kind={full ? 'pri' : undefined} className={full && bi?.can ? 'pulse' : ''} onClick={() => st.open('break')}>突破</Btn>
-          <Btn onClick={() => act(x => explore(x))}>探索</Btn>
-          <Btn disabled={!reg?.gather?.length} onClick={() => act(x => gather(x))}>采集</Btn>
+          <Btn onClick={() => act(x => (site && !atHub ? exploreSite(x, site) : explore(x)))}>探索</Btn>
+          {site && !atHub ? <Btn disabled={!svcs.includes('gather') && !svcs.includes('mine')} onClick={() => doSvc(svcs.includes('mine') ? 'mine' : 'gather')}>采集</Btn>
+            : <Btn disabled={!reg?.gather?.length} onClick={() => act(x => gather(x))}>采集</Btn>}
           <Btn kind={p.activity.kind === 'heal' ? 'jade' : undefined} onClick={() => act(x => setActivity(x, { kind: 'heal' }))}>静养</Btn>
         </div>
-        <div className="row wrap gap4 mt">
+        {site && !atHub ? <div className="row wrap gap4 mt">
+          <span className="xs gold" style={{ alignSelf: 'center' }}>{kindOf(g, site).name}：</span>
+          {svcs.filter(v => v !== 'explore' && v !== 'gather' && v !== 'mine').map(v => <Btn key={v} sm onClick={() => doSvc(v)}>{SVC_NAMES[v]}</Btn>)}
+          {hubId && <Btn sm onClick={() => act(x => moveToSite(x, hubId))}>返回{reg?.name}</Btn>}
+          <Btn sm onClick={() => st.setTab('world')}>地区地图</Btn>
+        </div> : <div className="row wrap gap4 mt">
           {hasMarket(g) && <Btn sm onClick={() => st.open('market')}>坊市</Btn>}
           {reg?.feats.includes('inn') && <Btn sm onClick={() => act(x => restAtInn(x))}>客栈歇脚（{innCost(g)}灵石）</Btn>}
           {reg?.feats.includes('work') && <Btn sm kind={p.activity.kind === 'work' ? 'jade' : undefined} onClick={() => act(x => setActivity(x, { kind: 'work' }))}>劳作谋生</Btn>}
@@ -75,8 +98,8 @@ export function Home() {
           {reg?.feats.includes('auction') && <Btn sm onClick={() => st.open('auction')}>拍卖会</Btn>}
           {secretsHere(g).map(e => <Btn key={e.id} sm kind="pri" className="pulse" onClick={() => act(x => { const err = enterSecret(x, x.player.loc, Number(e.data?.lv ?? reg.danger), String(e.data?.name ?? e.name), e.id); return { ok: !err, msg: err ?? '' }; })}>进入秘境「{String(e.data?.name ?? e.name)}」</Btn>)}
           <Btn sm onClick={() => st.open('npcs')}>此地人物</Btn>
-          <Btn sm onClick={() => st.setTab('world')}>出行</Btn>
-        </div>
+          <Btn sm onClick={() => st.setTab('world')}>地区地图 · 出行</Btn>
+        </div>}
       </section>
     </>}
     {tips.length > 0 && <section className="pn"><h3><span>修仙助手</span><small><button type="button" className="gold" onClick={() => st.open('advisor')}>全部建议</button></small></h3>

@@ -26,7 +26,7 @@ export function MoreTab() {
   const g = useG(), open = useStore(s => s.open);
   const items: [string, string, string, boolean?][] = [
     ['market', '坊市', '买卖灵物、法器、功法', !hasMarket(g)], ['craft', '技艺', '炼丹 · 炼器 · 刻阵 · 制符'], ['cave', '洞府', '聚灵、灵田、仓库、小世界'],
-    ['rankings', '天下榜单', '天骄榜、战力榜、宗门榜……'], ['history', '天下大事', '近闻与史册'], ['codex', '百科', '境界、灵根、体质、法则、图鉴'],
+    ['rankings', '天下榜单', '天骄榜、战力榜、宗门榜……'], ['history', '天下大事', '近闻与史册'], ['exploration', '探索进度', '地区、地点、人物、事件的发现记录'], ['rumors', '传闻录', '听来的消息与线索追踪'], ['codex', '百科', '境界、灵根、体质、法则、图鉴'],
     ['advisor', '修仙助手', '根据现状给出建议'], ['settings', '设置与存档', '速度、音频、画质、导出存档'],
   ];
   return <>{items.map(([id, n, d, off]) => <button key={id} type="button" className="li" onClick={() => open(id)} style={off ? { opacity: 0.55 } : undefined}>{MENU_ICON[id] && Assets.has(MENU_ICON[id]) && <Px id={MENU_ICON[id]} scale={0.5} />}<div className="grow"><div className="b">{n}</div><div className="xs dim">{off ? '此地没有坊市' : d}</div></div><span className="gold">›</span></button>)}</>;
@@ -78,6 +78,7 @@ export function SettingsPage() {
       <Toggle on={s.advisor} label="首页显示修仙助手" onChange={v => set(() => { s.advisor = v; })} />
       <Toggle on={s.autoBattle} label="默认自动战斗" onChange={v => set(() => { s.autoBattle = v; })} />
       <Toggle on={s.pauseOnNews} label="重大世界事件时暂停" onChange={v => set(() => { s.pauseOnNews = v; })} />
+      <div className="row sb mt"><span className="sm">随机事件频率</span><span className="row gap4">{(['低', '标准', '高'] as const).map((n, i) => <Btn key={n} sm kind={(s.eventFreq ?? 1) === i ? 'pri' : 'ghost'} onClick={() => set(() => { s.eventFreq = i as 0 | 1 | 2; })}>{n}</Btn>)}</span></div>
       {g.player.mode === 'sandbox' && <div className="mt"><div className="row sb sm"><span>沙盒修炼倍率</span><span className="gold">×{g.player.sandMul}</span></div><input type="range" min={1} max={50} value={g.player.sandMul} onChange={e => set(() => { g.player.sandMul = +e.target.value; })} /></div>}
     </Panel>
     <Panel title="音频">

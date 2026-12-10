@@ -2,6 +2,8 @@
 // 价格 = 基础价 × 物价指数 × 地区系数 × (1 + 供需压力)。买入抬价、卖出压价，
 // 同一坊市买入后立刻卖出必然亏损；跨地区价差存在但被行商抹平在有限幅度内。
 import type { GameState, ItemCat, ItemDef, MarketState } from '../../core/types';
+import { regionMap, siteWorld } from '../sites';
+import { seasonOf } from '../env';
 import { ITEM, ITEMS } from '../../data/items';
 import { CFG } from '../../data/config';
 import { REGION, REGIONS, WORLD_HUB } from '../../data/regions';
@@ -126,7 +128,28 @@ function markupOf(region: string, item: string): number {
 const pressOf = (m: MarketState | undefined, item: string) => clamp(m?.press[item] ?? 0, -1, 1);
 function coreAt(g: GameState, region: string, d: ItemDef, p: number): number {
   const idx = g.world.priceIndex > 0 ? g.world.priceIndex : 1;
-  return d.price * idx * regionMod(region, d) * (1 + CFG.econ.pressAmp * p);
+  return d.price * idx * regionMod(region, d) * dynMod(g, region, d) * (1 + CFG.econ.pressAmp * p);
+}
+/** 动态地区因素：战乱、季节、资源枯竭、秘境开启、商路。按（地区, 日）缓存 */
+const DYN = new Map<string, { war: number; season: number; ore: number; secret: number; trade: number }>();
+export function dynFactors(g: GameState, region: string) {
+  const key = `${g.seed}:${region}:${Math.floor(g.day)}`, hit = DYN.get(key); if (hit) return hit;
+  const rs = g.world.regions?.[region], owner = rs?.owner ? g.world.sects[rs.owner] : undefined;
+  const war = (owner?.war ? 1 : 0) + ((rs?.chaos ?? 0) > 40 ? 1 : 0) + (g.world.events ?? []).filter(e => e.region === region && (e.kind === 'beast_tide' || e.kind === 'demon_invasion') && e.until > g.day).length;
+  const m = regionMap(g, region), sw = siteWorld(g);
+  let veins = 0, res = 0, secret = 0;
+  if (m) for (const s of m.sites) { if (s.kind === 'vein') { veins++; res += sw.dyn[s.id]?.res ?? 1; } if ((sw.dyn[s.id]?.open ?? 0) > g.day) secret++; }
+  const trade = Math.min(1, ((g.world as unknown as { polity?: { list: { type: string; power: number; world: number; alive: boolean }[] } }).polity?.list ?? []).filter(x => x.type === 'merchant' && x.alive && x.world === REGION[region]?.world).reduce((a, x) => a + x.power, 0) / 100);
+  const v = { war, season: seasonOf(g.day), ore: veins ? res / veins : 1, secret, trade };
+  if (DYN.size > 400) DYN.clear(); DYN.set(key, v); return v;
+}
+function dynMod(g: GameState, region: string, d: ItemDef): number {
+  const f = dynFactors(g, region); let k = 1;
+  if (d.cat === 'pill' && /heal|detox/.test(d.id)) k *= 1 + 0.18 * Math.min(3, f.war);
+  if (d.cat === 'herb') k *= [0.93, 1, 0.97, 1.12][f.season];
+  if (d.cat === 'ore' && f.ore < 0.35) k *= 1.25;
+  if (f.secret && (d.cat === 'talisman' || (d.cat === 'pill' && /heal/.test(d.id)))) k *= 1.1;
+  return k * (1 - 0.06 * f.trade);
 }
 /** 未取整的买入价 */
 const rawBuy = (g: GameState, region: string, d: ItemDef, p: number) =>

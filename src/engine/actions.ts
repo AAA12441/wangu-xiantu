@@ -163,17 +163,17 @@ export function buyEquip(g: GameState, key: string): Res {
 }
 // ───────── 客栈 / 擂台 / 悬赏 ─────────
 export const innCost = (g: GameState) => Math.max(1, Math.round(wealthAt(Math.max(1, g.player.realm)) * 0.02));
-export function restAtInn(g: GameState): Res { const p = g.player; if (!REGION[p.loc]?.feats.includes('inn')) return NO('此地没有客栈'); if (!spend(g, innCost(g))) return NO('囊中羞涩'); spendDays(g, 1); const s = calcStats(g); p.hp = s.hp; p.mp = s.mp; p.injury = Math.max(0, p.injury - 12); p.mood = clamp(p.mood + 3, 0, 100); return OK('好生歇息了一日，气血充盈。'); }
-export function arenaFight(g: GameState): Res {
-  const p = g.player, reg = REGION[p.loc]; if (!reg?.feats.includes('arena')) return NO('此地没有擂台'); if ((p.flags.arenaDay ?? -99) > g.day - 10) return NO('擂台每十日才开一场'); if (p.injury > 40) return NO('带伤不宜登台');
+export function restAtInn(g: GameState, force = false): Res { const p = g.player; if (!force && !REGION[p.loc]?.feats.includes('inn')) return NO('此地没有客栈'); if (!spend(g, innCost(g))) return NO('囊中羞涩'); spendDays(g, 1); const s = calcStats(g); p.hp = s.hp; p.mp = s.mp; p.injury = Math.max(0, p.injury - 12); p.mood = clamp(p.mood + 3, 0, 100); return OK('好生歇息了一日，气血充盈。'); }
+export function arenaFight(g: GameState, force = false): Res {
+  const p = g.player, reg = REGION[p.loc]; if (!force && !reg?.feats.includes('arena')) return NO('此地没有擂台'); if ((p.flags.arenaDay ?? -99) > g.day - 10) return NO('擂台每十日才开一场'); if (p.injury > 40) return NO('带伤不宜登台');
   p.flags.arenaDay = g.day; const streak = p.flags.arenaStreak ?? 0, prize = Math.round(wealthAt(Math.max(1, p.realm)) * (0.15 + 0.05 * streak));
   const rival = npcsAt(g, p.loc).filter(n => Math.abs(lvOf(n.realm, n.stage) - lvOf(p.realm, p.stage)) <= 3)[0];
   startBattle(g, rival ? { kind: 'npc', npc: rival.id } : { kind: 'human', lvOff: Math.min(3, Math.floor(streak / 2)), rank: streak >= 4 ? 'elite' : 'normal' }, { kind: 'arena', lethal: false, canFlee: false, canTalk: false, title: `擂台 · 第 ${streak + 1} 场`, npc: rival?.id, win: [{ t: 'lingshi', n: prize }, { t: 'rep', k: 'fame', n: 5 + streak * 2 }, { t: 'flag', k: 'arenaStreak', v: streak + 1 }], lose: [{ t: 'flag', k: 'arenaStreak', v: 0 }] });
   return OK('');
 }
 /** 散修盟悬赏：讨伐附近的妖兽 */
-export function bounty(g: GameState): Res {
-  const p = g.player, reg = REGION[p.loc]; if (!reg?.feats.includes('guild')) return NO('此地没有悬赏榜'); if ((p.flags.bountyDay ?? -99) > g.day - 15) return NO('榜上暂时没有新的悬赏');
+export function bounty(g: GameState, force = false): Res {
+  const p = g.player, reg = REGION[p.loc]; if (!force && !reg?.feats.includes('guild')) return NO('此地没有悬赏榜'); if ((p.flags.bountyDay ?? -99) > g.day - 15) return NO('榜上暂时没有新的悬赏');
   const targets = reg.links.map(l => REGION[l.to]).filter(r => r?.beasts?.length); if (!targets.length) return NO('附近太平无事');
   const t = pick(g, targets), lv = Math.max(t.danger, lvOf(p.realm, p.stage) - 1); p.flags.bountyDay = g.day; spendDays(g, 2);
   startBattle(g, { kind: pick(g, t.beasts!), lv, rank: 'elite' }, { title: `悬赏 · ${t.name}的祸患`, region: t.id, win: [{ t: 'lingshi', n: 0.25, scale: true }, { t: 'rep', k: 'fame', n: 6 }, { t: 'karma', n: 2 }] });

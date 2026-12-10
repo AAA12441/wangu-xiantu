@@ -6,7 +6,12 @@ import { REGION } from '../data/regions';
 import { powerAtLv, lvOf } from '../data/realms';
 import { lawTotal, pathLv } from '../data/traits';
 import { playerPower, ageOfPlayer, hasLawPerk, bump } from './player';
-import { pushPrompt, closePrompt, report } from './state';
+import { pushPrompt, closePrompt, report, log } from './state';
+import { siteById, kindOf } from './sites';
+import { envOf } from './env';
+
+/** 记录已触发过的事件（百科 / 探索进度） */
+export function seenEvent(g: GameState, id: string) { const p = g.player as GameState['player'] & { evSeen?: string[] }; p.evSeen ??= []; if (!p.evSeen.includes(id)) p.evSeen.push(id); }
 import { applyEffects, fill } from './effects';
 import { npcsAt, spawnNpc } from './world';
 import { relOf } from './relations';
@@ -34,6 +39,18 @@ export function condOk(g: GameState, c: EventCond | undefined, ctx: EventCtx): b
   if (c.mode && !c.mode.includes(p.mode)) return false;
   if (c.demonMin !== undefined && p.demon < c.demonMin) return false;
   if (c.needNpc && ctx.npc === undefined) return false;
+  if (c.siteTags) { const s = ctx.site ? siteById(g, ctx.site) : undefined; if (!s) return false; const tags = kindOf(g, s).tags; if (!c.siteTags.some(t => tags.includes(t))) return false; }
+  if (c.seasons || c.sky || c.night !== undefined || c.bloodMoon || c.qiTide) {
+    const e = envOf(g, ctx.region);
+    if (c.seasons && !c.seasons.includes(e.season)) return false;
+    if (c.sky && !c.sky.includes(e.sky)) return false;
+    if (c.night !== undefined && e.night !== c.night) return false;
+    if (c.bloodMoon && !e.bloodMoon) return false;
+    if (c.qiTide && !e.qiTide) return false;
+  }
+  if (c.fameMin !== undefined && p.rep.fame < c.fameMin) return false;
+  if (c.demonicMin !== undefined && p.rep.demonic < c.demonicMin) return false;
+  if (c.roots && !p.roots.some(r => c.roots!.includes(r.elem))) return false;
   if (c.favorMin !== undefined || c.favorMax !== undefined) { const f = ctx.npc !== undefined ? p.rel[ctx.npc]?.favor ?? 0 : 0; if (c.favorMin !== undefined && f < c.favorMin) return false; if (c.favorMax !== undefined && f > c.favorMax) return false; }
   return true;
 }
@@ -49,13 +66,14 @@ function chooseNpc(g: GameState, e: EventDef, region: string): number | undefine
   return undefined;
 }
 /** 尝试在某场合触发一个随机事件；成功则进入弹窗队列 */
-export function triggerEvent(g: GameState, when: EventWhen, region = g.player.loc): boolean {
-  const p = g.player, base: EventCtx = { region };
+export function triggerEvent(g: GameState, when: EventWhen, region = g.player.loc, site?: string): boolean {
+  const p = g.player, base: EventCtx = site ? { region, site } : { region };
   const pool = EVENTS.filter(e => e.when.includes(when) && when !== 'karma' && !(e.once && p.flags['ev_' + e.id]) && (p.eventCd[e.id] ?? -1e9) <= g.day && condOk(g, e.cond, base));
   if (!pool.length) return false;
   for (let tries = 0; tries < 4; tries++) {
-    const e = wpick(g, pool, x => x.w);
-    const ctx: EventCtx = { region }; if (e.npc) { ctx.npc = chooseNpc(g, e, region); if (ctx.npc === undefined) continue; relOf(g, ctx.npc); }
+    // 与所在地点相符的事件更常见
+    const e = wpick(g, pool, x => x.w * (x.cond?.siteTags ? 3 : 1));
+    const ctx: EventCtx = site ? { region, site } : { region }; if (e.npc) { ctx.npc = chooseNpc(g, e, region); if (ctx.npc === undefined) continue; relOf(g, ctx.npc); }
     return fireEvent(g, e.id, ctx);
   }
   return false;
@@ -66,7 +84,16 @@ export function fireEvent(g: GameState, id: string, ctx: EventCtx): boolean {
   if (e.npc && ctx.npc === undefined) { ctx.npc = chooseNpc(g, e, ctx.region); if (ctx.npc === undefined) return false; }
   if (ctx.npc !== undefined && !g.world.npcs[ctx.npc]?.alive && e.when.includes('karma')) return false;
   p.eventCd[id] = g.day + (e.cd ?? 720); if (e.once) p.flags['ev_' + id] = 1;
-  pushPrompt(g, { t: 'event', id, ctx }); bump(g, 'events');
+  bump(g, 'events'); seenEvent(g, id);
+  // 普通见闻：不打断，自动按第一个可选项结算并记入见闻
+  if (e.tier === 'log') {
+    const c = e.choices.find(x => condOk(g, x.req, ctx)); if (!c) return false;
+    const o = wpick(g, c.outcomes, x => outcomeWeight(g, x, ctx));
+    const lines = applyEffects(g, o.effects, ctx);
+    log(g, `【${e.title}】${fill(g, o.text, ctx)}${lines.length ? `（${lines.join('，')}）` : ''}`, 'info');
+    return !!g.prompts.length;
+  }
+  pushPrompt(g, { t: 'event', id, ctx });
   return true;
 }
 /** 某选项各结果的实际权重 */

@@ -7,6 +7,9 @@ import { stepNpc, maintainPopulation, pruneRefs } from './npc';
 import { tickSects } from './sects';
 import { tickEvents, nextEventDue } from './events';
 import { tickMarkets, census } from './economy';
+import { tickSites } from './sitesim';
+import { tickPolity } from './polity';
+import { siteWorld } from '../sites';
 
 export { createWorld } from './create';
 export { addHistory, npcBio, worldStats } from './history';
@@ -74,6 +77,7 @@ function stepWorld(g: GameState, day: number, quiet: number): void {
     sim.pop = day;
   }
   if (day >= sim.mkt + MONTH) { census(g); tickMarkets(g, day, day - sim.mkt); sim.mkt = day; }
+  { const sw = siteWorld(g); if (day >= sw.tick + MONTH) { const dt = day - sw.tick; tickSites(g, day, dt); tickPolity(g, day, dt); } }
   let due = Math.min(sim.evt, sim.sect, sim.pop, sim.mkt) + MONTH;
   due = Math.min(due, sim.evt + MONTH, nextEventDue(g));
   for (const n of aliveNpcs(g)) if (n.next < due) due = n.next;

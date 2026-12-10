@@ -1,5 +1,7 @@
 // 修炼与突破：修为获取、功法参悟、瓶颈感悟、小境界/大境界突破及失败后果。
 import type { GameState, Player, LawId, PathId } from '../core/types';
+import { envCultMul } from './env';
+import { siteCultMul } from './sites';
 import { rand, chance, wpick, clamp, ri } from '../core/rng';
 import { REALMS, STAGES, MAX_REALM, xpNeed, baseXpRate, realmName, WORLDS, PROF_NAMES, gradeRealm } from '../data/realms';
 import { REGION } from '../data/regions';
@@ -56,6 +58,8 @@ export function cultRate(g: GameState): RateInfo {
     t *= add('灵气浓度', Math.pow(localQi(g), 0.85));
   }
   t *= add('悟性', 1 + (p.attrs.wu - 50) * CFG.cult.wuPer);
+  { const e = envCultMul(g); if (e.v !== 1) t *= add(`天时（${e.why.join('、')}）`, e.v); }
+  { const s = siteCultMul(g); if (s.v !== 1) t *= add(`地利（${s.name}）`, s.v); }
   if (m.cultPct) t *= add('体质/功法/增益', Math.max(0.1, 1 + m.cultPct));
   t *= add('道基', 1 + (p.foundation - 60) / 300);
   if (p.toxin > 0) t *= add('丹毒', 1 - p.toxin * CFG.cult.toxinPer);

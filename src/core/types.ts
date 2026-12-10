@@ -251,7 +251,7 @@ export type Effect =
 
 /** 事件触发场合 */
 export type EventWhen = 'explore' | 'travel' | 'cultivate' | 'city' | 'sect' | 'world' | 'karma' | 'secret' | 'cave';
-export interface EventCtx { npc?: number; region: string; vars?: Record<string, string | number> }
+export interface EventCtx { npc?: number; region: string; vars?: Record<string, string | number>; /** 触发地点（地区内的具体地点） */ site?: string }
 export interface EventOutcome {
   /** 基础权重 */ w: number;
   /** 权重修正：气运、战力等（由引擎解释），如 { luck: 0.02 } 表示每点气运 +2% 权重 */
@@ -270,6 +270,10 @@ export interface EventCond {
   karmaMin?: number; karmaMax?: number; luckMin?: number; lingshiMin?: number; hasItem?: string;
   path?: PathId; ageMin?: number; lawMin?: number; needNpc?: boolean; mode?: Mode[]; demonMin?: number;
   /** 该 NPC（上下文）与玩家的好感下/上限 */ favorMin?: number; favorMax?: number;
+  /** 地点标签（任一匹配；匹配时权重加倍）：见 data/sites.ts 的 tags */ siteTags?: string[];
+  /** 季节 0 春 1 夏 2 秋 3 冬；天气；昼夜；血月；灵潮 */ seasons?: number[]; sky?: string[]; night?: boolean; bloodMoon?: boolean; qiTide?: boolean;
+  /** 名望、恶名门槛 */ fameMin?: number; demonicMin?: number;
+  /** 需要拥有灵根属性之一 */ roots?: Elem[];
 }
 export interface EventDef {
   id: string; title: string;
@@ -277,6 +281,7 @@ export interface EventDef {
   when: EventWhen[]; cond?: EventCond;
   /** 权重（同场合内相对概率） */ w: number;
   /** 冷却天数（默认 720）；once 为一生一次 */ cd?: number; once?: boolean;
+  /** 呈现方式：log 只记入见闻不打断（自动取第一个选项）；major 重要事件（默认为普通弹窗） */ tier?: 'log' | 'major';
   /** 是否需要从当地抽取一名 NPC 作为 {npc}；'new' 表示生成一名新 NPC */ npc?: 'local' | 'new' | 'enemy' | 'friend';
   /** 新生成 NPC 相对玩家的大境界偏移 */ npcRealmOff?: number;
   art?: string;
@@ -464,6 +469,7 @@ export interface LogEntry { day: number; text: string; kind?: 'good' | 'bad' | '
 export interface Settings {
   speed: number; music: boolean; sfx: boolean; musicVol: number; sfxVol: number; advisor: boolean; autoBattle: boolean; battleSpeed: number;
   /** 自动暂停于重要世界事件 */ pauseOnNews: boolean; tutorial: boolean;
+  /** 随机事件频率 0 低 1 标准 2 高 */ eventFreq?: 0 | 1 | 2;
 }
 export interface GameState {
   /** 存档版本 */ v: number;

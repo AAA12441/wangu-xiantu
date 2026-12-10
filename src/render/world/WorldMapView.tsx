@@ -150,7 +150,7 @@ interface ViewState {
   pinch: { d: number } | null;
   wheelAt: number; dirty: boolean;
 }
-type Props = { g: GameState; rev: number; world: number; selected?: string; onSelect: (regionId: string) => void; className?: string };
+type Props = { g: GameState; rev: number; world: number; selected?: string; onSelect: (regionId: string) => void; className?: string; /** 显示势力范围 */ overlay?: boolean };
 
 /** 玩家在地图上的位置与朝向（赶路中沿路线插值） */
 function playerOnMap(g: GameState, world: number, p: number): { pos: Pt; moving: boolean; dx: number; dy: number } | null {
@@ -298,6 +298,14 @@ function render(ctx: CanvasRenderingContext2D, st: ViewState, props: Props, t: n
   }
   const sorted = [...nodes.entries()].map(([id, state]) => ({ id, state, r: REGION[id] as RegionDef, p: regionPx(id)! })).sort((a, b) => a.p.py - b.p.py);
   const labels: { text: string; x: number; y: number; color: string }[] = [];
+  // 势力范围：按地区归属的宗门着色
+  if (props.overlay) for (const nd of sorted) {
+    const own = g.world.regions[nd.id]?.owner, s = own ? g.world.sects[own] : undefined; if (!s?.alive) continue;
+    let h = 0; for (let i = 0; i < own!.length; i++) h = (h * 31 + own!.charCodeAt(i)) % 360;
+    const x = Math.round(SX(nd.p.px)), y = Math.round(SY(nd.p.py)); if (!onScreen(x, y, 80)) continue;
+    ctx.fillStyle = s.align === 'demonic' ? 'rgba(200,40,60,0.28)' : `hsla(${h},70%,55%,0.26)`; ctx.beginPath(); ctx.arc(x, y, 34 * z / 2, 0, Math.PI * 2); ctx.fill();
+    ctx.font = `${Math.max(9, Math.round(5 * z))}px sans-serif`; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = '#05080a'; ctx.strokeText(s.name, x, y - 18 * z / 2); ctx.fillStyle = '#ffe7a3'; ctx.fillText(s.name, x, y - 18 * z / 2);
+  }
   for (const nd of sorted) {
     const x = Math.round(SX(nd.p.px)), y = Math.round(SY(nd.p.py));
     if (!onScreen(x, y, 60)) continue;

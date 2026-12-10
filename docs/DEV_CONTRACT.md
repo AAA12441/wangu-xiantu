@@ -56,6 +56,22 @@ export function appearanceOfNpc(npc: NPC, g: GameState): Appearance;
 export function preloadCharacters(): Promise<void>;
 ```
 
+### 地区地图与地点（v1.0.0-alpha.3）
+```ts
+// src/engine/sites.ts —— 静态底图由 (世界种子, 地区 id) 确定性生成并缓存，不进存档；存档只存差异
+regionMap(g, region): RegionMap | null      // 地形、道路、地点（id 形如 `${region}#i` / `${region}#x${n}`）
+siteState(g, id): SiteState                 // 动态差异：繁荣度、资源、开合、危险修正、易主、毁灭
+siteSvcs(g, site): SiteSvc[]                // 地点当前可用服务
+curSite(g) / atHub(g) / psites(g)           // 玩家当前所在地点、地区中心、发现/到访/标记
+planRoute(g, to, mode, weatherMul)          // A* 寻路 + 耗时（时辰）
+// src/engine/siteplay.ts —— moveToSite / siteAction / exploreSite（UI 只调用这三个）
+// src/engine/rumors.ts —— gainRumor / followRumor / resolveTreasure（玩家.rumors，上限 60 条）
+// src/engine/env.ts —— envOf(g, region)：季节、天气、昼夜、血月、灵潮；envCultMul / envMoveMul
+// src/engine/world/sitesim.ts、polity.ts —— 由 stepWorld 每月调用；当前世界逐月，其余世界逐年/三年
+```
+- 事件条件新增：`siteTags`、`seasons`、`sky`、`night`、`bloodMoon`、`qiTide`、`fameMin`、`demonicMin`、`roots`；`tier: 'log'` 自动结算写入日志，`'major'` 为重大事件。
+- 新字段一律可缺省（`??=` 补全），旧存档无需迁移版本号。
+
 ## 数据导出约定
 - `src/data/items.ts`：`ITEMS: ItemDef[]` `ITEM: Record<string, ItemDef>` `EQUIPS: EquipDef[]` `EQUIP` `RECIPES: RecipeDef[]` `RECIPE` `BEASTS: BeastDef[]` `BEAST`
 - `src/data/loot.ts`：`rollLoot(r: R, table: string, lv: number, luck: number): { items: Record<string, number>; lingshi: number; equips: { def: string; q: number }[] }`

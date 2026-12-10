@@ -14,6 +14,9 @@ import { tickRelations } from './relations';
 import { tickSect } from './sect';
 import { tickCaves } from './cave';
 import { startBattle } from './encounter';
+import { psites, curSite } from './sites';
+/** 抵达新地区：落脚在中心地点 */
+function arriveAt(g: GameState) { const ps = psites(g); ps.at = undefined; const s = curSite(g); if (s) { if (!ps.visited.includes(s.id)) ps.visited.push(s.id); if (!ps.seen.includes(s.id)) ps.seen.push(s.id); } }
 
 export const ACTIVITY_NAMES: Record<Activity['kind'], string> = { idle: '闲逛', cultivate: '打坐修炼', heal: '静养疗伤', work: '劳作谋生', comprehend: '参悟功法', law: '感悟法则', train: '研习技艺', travel: '赶路' };
 /** 一步玩家结算 */
@@ -29,7 +32,7 @@ function tickPlayer(g: GameState, dt: number) {
     case 'train': doTrainPath(g, a.path, dt); break;
     case 'travel': {
       a.left -= dt;
-      if (a.left <= 0) { p.loc = a.to; p.activity = { kind: 'idle' }; const r = REGION[a.to]; if (!p.discovered.includes(a.to)) { p.discovered.push(a.to); log(g, `初次抵达${r.name}。${r.desc}`, 'info'); } else log(g, `抵达${r.name}。`, 'info'); for (const l of r.links) { const o = REGION[l.to]; if (o && !o.hidden && !p.flags['seen_' + o.id]) p.flags['seen_' + o.id] = 1; } bump(g, 'travels'); }
+      if (a.left <= 0) { p.loc = a.to; p.activity = { kind: 'idle' }; arriveAt(g); const r = REGION[a.to]; if (!p.discovered.includes(a.to)) { p.discovered.push(a.to); log(g, `初次抵达${r.name}。${r.desc}`, 'info'); } else log(g, `抵达${r.name}。`, 'info'); for (const l of r.links) { const o = REGION[l.to]; if (o && !o.hidden && !p.flags['seen_' + o.id]) p.flags['seen_' + o.id] = 1; } bump(g, 'travels'); }
       break;
     }
   }
@@ -64,7 +67,7 @@ function checkKarma(g: GameState): boolean {
 /** 按当前行动抽取随机事件 */
 const WE_KINDS = ['beast_tide', 'demon_invasion', 'world_war', 'secret', 'qi_revive', 'qi_drought'];
 function rollEvents(g: GameState, dt: number): boolean {
-  const p = g.player, reg = REGION[p.loc], k = (rate: number) => chance(g, 1 - Math.pow(1 - rate, dt));
+  const p = g.player, reg = REGION[p.loc], fq = [0.5, 1, 1.7][g.settings.eventFreq ?? 1], k = (rate: number) => chance(g, 1 - Math.pow(1 - rate * fq, dt));
   if (p.activity.kind === 'travel') {
     const dest = REGION[p.activity.to], danger = Math.max(reg?.danger ?? 0, dest?.danger ?? 0);
     if (k(0.035)) { if (chance(g, 0.35) && danger > 0) { startBattle(g, { kind: 'beast', lv: danger + (chance(g, 0.3) ? 1 : -1) }, { title: '路遇妖兽', region: dest?.beasts?.length ? dest.id : p.loc }); return true; } return triggerEvent(g, 'travel'); }

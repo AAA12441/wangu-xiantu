@@ -650,3 +650,15 @@
 | `sfx_thunder` | 天雷 | 渡劫（现为合成噪声） | 近距离雷击 / close thunder strike | 3 |
 | `boss_dragon_128` | 真龙首领（128px） | 高境界首领战 | 像素真龙，盘旋，128×128 / pixel art coiling dragon boss 128x128 | 2 |
 | `npc_elite_48x64` | 精英人物 48×64 | 宗主、老祖等精英 NPC（现用 32×48 组合角色） | 像素精英修士 48×64，八方向 / pixel art elite cultivator 48x64 | 3 |
+
+### 地区地图（v1.0.0-alpha.3 新增需求）
+
+地区地图（`src/render/region/RegionMapView.tsx`）暂时用 `tiles_ground` 与 `tiles_props` 拼接地形，地点用现有道具精灵加分类色底。下面这些是专用素材的愿望单，**目前均未生成**。拿到图后放进 `public/assets/` 对应目录，再运行 `npm run assets:registry` 即可替换。
+
+| ID | 中文 | 规格 | ChatGPT 提示词 | 优先级 |
+|---|---|---|---|---|
+| `tiles_region_16` | 地区地形图块集 | 16×16 每格，16 列，透明背景 PNG；平原/林地/丘陵/山地/水域/滩涂/沼泽/沙地/雪原/熔岩/虚空 各 4 种变体 + 道路/桥/小径的自动拼接边角 | Pixel art top-down terrain tileset, 16x16 tiles in a 16-column grid, Chinese xianxia fantasy, muted ink-wash palette; rows: plains, forest, hills, mountains, water, shore, marsh, sand, snow, lava, void (4 variants each), plus dirt road / wooden bridge / faint hidden path autotile pieces; crisp pixels, no anti-aliasing, transparent background | 1 |
+| `siteicon_*_24` | 地点图标（约 70 种） | 24×24 每个，打包为 8 列精灵表，透明背景；ID 与 `src/data/sites.ts` 的 `SITE_KIND` 一致（village、town、inn、pharmacy、fangshi、auction、dongfu、vein、herbvalley、ruinsect、mijing、voidrift……） | Pixel art map icon sprite sheet, 24x24 each, 8 columns, top-down 3/4 view, Chinese xianxia: mortal village, walled town, inn, pharmacy, blacksmith, martial hall, Taoist temple, cultivator market, auction pavilion, immortal cave dwelling, spirit-stone mine, herb valley, waterfall, volcano, snowy peak, ruined sect gate, ancient tomb, demonic altar, sealed formation, spatial rift, secret realm gate, ancient teleport array; consistent outline, readable at small size, transparent background | 1 |
+| `siteicon_overlay_16` | 地点状态角标 | 16×16 × 8：标记星、问号、危险骷髅、秘境开启光圈、资源枯竭、已毁、势力旗、事件感叹号 | Pixel art 16x16 status badge icons, 8 in a row: gold star, question mark, red skull, glowing portal ring, empty depleted ore, broken ruins, small faction banner, exclamation bubble; xianxia style, transparent background | 2 |
+| `region_weather_fx` | 地区天气叠加 | 64×64 可平铺 × 6：雨、雪、沙暴、雾、血雾、灵潮 | Seamless tileable pixel art weather overlay textures 64x64: rain streaks, snowfall, sandstorm, drifting fog, crimson blood mist, glowing blue spirit-qi tide; semi-transparent, transparent background | 3 |
+| `mapicon_mount` / `mapicon_sword` / `mapicon_boat` | 出行方式小人 | 16×16，4 帧 | Pixel art 16x16 4-frame sprite: cultivator riding a spirit beast / standing on a flying sword / small flying boat, xianxia, transparent background | 3 |
