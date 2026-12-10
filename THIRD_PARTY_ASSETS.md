@@ -60,3 +60,10 @@ GitHub 项目调研（`raw.githubusercontent.com` 可访问，`api.github.com` �
 
 | 名称 | 作者 | 网址 | 许可 | 可修改 | 可商用 | 可再分发 | 署名要求 | 用于 |
 |---|---|---|---|---|---|---|---|---|
+
+## ChatGPT 生成的素材
+
+- 提示词与流程见 `docs/ART_PROMPTS_CHATGPT.md`。导入时 `scripts/art-sheets/slice.mjs` 在 `assets-import/imported.json` 记录来源：「ChatGPT 图像生成（OpenAI）」。
+- 按 OpenAI 服务条款，生成内容归使用者所有。提示词只描述原创设计，不指向任何现有作品。
+- 原始图集放在 `art-in/`，不提交。仓库只提交裁切后的游戏素材。
+- 截至本文件更新时，仓库中尚无 ChatGPT 生成的素材，全部素材仍为程序生成。

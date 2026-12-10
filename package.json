@@ -13,7 +13,11 @@
     "assets:registry": "node scripts/generate-assets/registry.mjs && node scripts/generate-assets/manifest.mjs",
     "assets:validate": "node scripts/generate-assets/validate.mjs",
     "assets:import": "node scripts/generate-assets/import.mjs",
-    "icons": "node scripts/pwa-icons.mjs"
+    "icons": "node scripts/pwa-icons.mjs",
+    "art:prompts": "node scripts/art-sheets/prompts.mjs",
+    "art:slice": "node scripts/art-sheets/slice.mjs",
+    "art:apply": "node scripts/art-sheets/slice.mjs --apply",
+    "art:selftest": "node scripts/art-sheets/selftest.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",
