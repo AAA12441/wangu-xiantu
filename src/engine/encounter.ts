@@ -8,7 +8,7 @@ import { ITEM, EQUIP, BEAST, BEASTS, beastName } from '../data/items';
 import { genName } from '../data/names';
 import { lawLv, pathLv } from '../data/traits';
 import { CFG } from '../data/config';
-import { calcStats, hasPerk, hasLawPerk, bump, addPath, gearOf, playerPower, addLingshi, clampVitals, takeItem, equippedList } from './player';
+import { calcStats, hasPerk, hasLawPerk, bump, addPath, gearOf, playerPower, addLingshi, clampVitals, takeItem, equippedList, playerArt } from './player';
 import { addInsight, gainProf } from './cultivate';
 import { pushPrompt, log, report } from './state';
 import { applyEffects, grantLoot } from './effects';
@@ -46,7 +46,7 @@ export function playerFighter(g: GameState): FighterSpec {
   for (const id of p.skillBar) { const d = TECH[id]; if (d?.skill && p.techs[id]) { const k = [0.9, 1, 1.1, 1.22, 1.35][p.techs[id].lv]; skills.push({ id, name: d.name, skill: { ...d.skill, power: d.skill.power * k } }); } }
   for (const e of equippedList(p)) { const d = EQUIP[e.def]; if (d?.skill) skills.push({ id: 'eq_' + d.id, name: d.skillName ?? d.name, skill: d.skill }); }
   const w = gearOf(p, 'weapon'), elem: DmgElem | undefined = (w && EQUIP[w.def]?.elem) || p.roots[0]?.elem;
-  return { name: p.name, side: 0, art: `portrait_${p.sex ? 'f' : 'm'}_${String(p.portrait).padStart(2, '0')}`, lv: lvOf(p.realm, p.stage), realm: p.realm, stats: s, hpNow: Math.max(1, p.hp), mpNow: p.mp, skills, elem, isPlayer: true, traits: playerTraits(g) };
+  return { name: p.name, side: 0, art: playerArt(g), lv: lvOf(p.realm, p.stage), realm: p.realm, stats: s, hpNow: Math.max(1, p.hp), mpNow: p.mp, skills, elem, isPlayer: true, traits: playerTraits(g) };
 }
 function statsFromPower(P: number, k: { hp?: number; atk?: number; def?: number; spd?: number } = {}, lv = 0): Stats {
   return { hp: Math.max(1, Math.round(P * 10 * (k.hp ?? 1))), mp: Math.round(P * 6), sense: Math.round(P), atk: Math.max(1, Math.round(P * (k.atk ?? 1))), def: Math.max(1, Math.round(P * 0.6 * (k.def ?? 1))), spd: Math.round((100 + lv) * (k.spd ?? 1)), crit: 0.06, dodge: 0.05, hit: 0.95, critDmg: CFG.combat.critDmg, res: {}, elemDmg: {}, lawPower: 0, leech: 0 };

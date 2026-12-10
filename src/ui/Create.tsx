@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useStore, enterGame } from './store';
 import { Btn, Panel, Px, KV } from './kit';
-import { faceId } from './Hud';
+import { faceId, MY_FACE, myFaceId } from './Hud';
 import { newGame, MODES } from '../engine/state';
 import { reincarnate } from '../engine/death';
 import { saveGame } from '../engine/save';
@@ -43,14 +43,14 @@ export function Create() {
 
   const [prefs, setP] = useState(getPrefs);
   useEffect(() => { vol.sfxOn = prefs.sfx; applyVol(); }, [prefs.sfx]);
-  const [sex, setSex] = useState<0 | 1>(0), [portrait, setPortrait] = useState<number | null>(null);
+  const [sex, setSex] = useState<0 | 1>(0), [portrait, setPortrait] = useState<number | null>(MY_FACE);
   const nameRng = useMemo(() => ({ rng: pend.base }), [pend.base]);
   const [name, setName] = useState(() => { try { return genName(nameRng as never, 0); } catch { return '林青'; } });
   const [sand, setSand] = useState(3), [birth, setBirth] = useState('');
   const spinning = draw !== null && pend.seen < pend.used;
   const setScreen = useStore(s => s.setScreen), setRebirth = useStore(s => s.setRebirth);
 
-  const open = () => { if (spinning) return; if (pend.used > 0 && rerollsLeft <= 0) return; sfx('bell'); setBirth(''); setPortrait(null); setPend({ ...pend, used: pend.used + 1 }); setTimeout(() => document.querySelector('.stele')?.scrollIntoView({ block: 'start', behavior: prefs.reduceFx ? 'auto' : 'smooth' }), 30); };
+  const open = () => { if (spinning) return; if (pend.used > 0 && rerollsLeft <= 0) return; sfx('bell'); setBirth(''); setPortrait(x => (x === MY_FACE ? MY_FACE : null)); setPend({ ...pend, used: pend.used + 1 }); setTimeout(() => document.querySelector('.stele')?.scrollIntoView({ block: 'start', behavior: prefs.reduceFx ? 'auto' : 'smooth' }), 30); };
   const revealed = () => setPend(p => ({ ...p, seen: p.used }));
   const start = () => {
     if (!draw) return; sfx('bell');
@@ -69,14 +69,14 @@ export function Create() {
       <Panel>
         <div className="row">
           <div className="col" style={{ alignItems: 'center' }}>
-            <div style={{ border: '2px solid #000', boxShadow: '0 0 0 2px var(--gold)', background: '#000' }}><Px id={faceId(sex, face)} /></div>
-            {draw && !spinning && <div className="row gap4"><Btn sm kind="ghost" onClick={() => setPortrait(face <= 1 ? 16 : face - 1)}>‹</Btn><Btn sm kind="ghost" onClick={() => setPortrait(face >= 16 ? 1 : face + 1)}>›</Btn></div>}
+            <div style={{ border: '2px solid #000', boxShadow: '0 0 0 2px var(--gold)', background: '#000' }}><Px id={face === MY_FACE ? myFaceId(draw?.rolled.age ?? 16, 0) : faceId(sex, face)} /></div>
+            {draw && !spinning && <div className="row gap4"><Btn sm kind="ghost" onClick={() => setPortrait(face <= 0 ? 16 : face - 1)}>‹</Btn><Btn sm kind="ghost" onClick={() => setPortrait(face >= 16 ? 0 : face + 1)}>›</Btn></div>}
           </div>
           <div className="col grow">
             <label className="sm dim">姓名</label>
             <div className="row gap4"><input value={name} maxLength={8} onChange={e => setName(e.target.value)} /><Btn sm onClick={() => { try { setName(genName({ rng: newBase() } as never, sex)); } catch { /* 名字库缺失时保留 */ } }}>随机</Btn></div>
             <div className="grid2"><Btn sm kind={sex === 0 ? 'pri' : 'ghost'} onClick={() => setSex(0)}>男</Btn><Btn sm kind={sex === 1 ? 'pri' : 'ghost'} onClick={() => setSex(1)}>女</Btn></div>
-            {draw && <div className="xs dim">降生年龄 {draw.rolled.age} 岁</div>}
+            {draw && <div className="xs dim">降生年龄 {draw.rolled.age} 岁{face === MY_FACE && <span className="gold">　· 专属头像（随年龄变化）</span>}</div>}
           </div>
         </div>
       </Panel>

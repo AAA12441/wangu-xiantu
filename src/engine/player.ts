@@ -109,6 +109,18 @@ export function lifespanOf(g: GameState): number {
   return Math.round(life + p.lifeBonus + (m.lifespan ?? 0));
 }
 export const ageOfPlayer = (g: GameState) => Math.floor((g.day - g.player.born) / DAYS_YEAR);
+/** portrait = 0：主角专属头像（6 个年龄段，随年龄与境界自动切换）。 */
+export const MY_FACE = 0;
+/** 年龄段：少年 <18 · 青年 <26 · 壮年 <41 · 中年 <61 · 老年；结丹后容颜定格于壮年，筑基后至多中年；人仙及以上为仙人相。 */
+export function myFaceBand(age: number, realm: number) {
+  if (realm >= 13) return 6;
+  const a = realm >= 6 ? Math.min(age, 40) : realm >= 5 ? Math.min(age, 60) : age;
+  return a < 18 ? 1 : a < 26 ? 2 : a < 41 ? 3 : a < 61 ? 4 : 5;
+}
+export const myFaceId = (age: number, realm: number) => `portrait_my_${myFaceBand(age, realm)}`;
+/** 主角头像素材 id（立绘与战斗共用） */
+export const playerArt = (g: GameState) => g.player.portrait === MY_FACE ? myFaceId(ageOfPlayer(g), g.player.realm)
+  : `portrait_${g.player.sex ? 'f' : 'm'}_${String(Math.max(1, Math.min(16, g.player.portrait))).padStart(2, '0')}`;
 export const yearsLeft = (g: GameState) => lifespanOf(g) - (g.day - g.player.born) / DAYS_YEAR;
 
 // ───────── 战斗面板 ─────────

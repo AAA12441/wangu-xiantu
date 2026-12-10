@@ -71,3 +71,4 @@ GitHub 项目调研（`raw.githubusercontent.com` 可访问，`api.github.com` �
 - `public/icon*.png`（PWA 图标）已由 `npm run art:pwa` 用 ChatGPT 生成的 `app_icon` 重新缩放生成。
 - 第二期（`docs/ART_PROMPTS_CHATGPT_UI.md`，S28–S62）已导入 85 项：界面框体与图标 `ui_*`、品阶边框 `frame_g1..10`、世界地图 `worldmap_0..7`、人物分层（身体、服装、发型、饰品、御剑特效）。人物分层只取新图的明暗与颜色，轮廓和换色标记沿用原图。
 - 仍为程序生成的素材：`ui_toast`（生成图两端装饰过大，拼接后变形）、武器图层 `char_weapon_*`（剑身只有 1–2 像素宽，生成图对不齐，剑身变暗），以及 `char_hair_5`（光头，空图层）。`docs/art-prompts/ref/` 的参考图由旧的程序素材放大而成，同为本项目原创。
+- 主角专属头像 `portrait_my_1..6`（少年、青年、壮年、中年、老年、仙人）：项目所有者按 `docs/ART_PROMPTS_MY_ICON.md` 用 ChatGPT 生成 3×2 年龄段立绘表，由 `scripts/art-sheets/my-portraits.mjs` 裁切为 80×96 透明像素头像。创建角色时头像选「专属头像」（portrait = 0），游戏内随年龄与境界自动切换。

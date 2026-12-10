@@ -7,7 +7,7 @@ import { useStore, act } from '../store';
 import { useG, Btn, Bar, Panel, KV, Page, Tabs, Tag, Empty, Sheet, Slot, Px, fmt, pct, modLines, gradeName, equipGradeName, qualityName, useConfirm } from '../kit';
 import { MENU_ICON } from '../skin';
 import { Assets } from '../../render/assets';
-import { faceId } from '../Hud';
+import { playerFace } from '../Hud';
 import { realmName, REALMS, PROF_NAMES, lvName, lvOf } from '../../data/realms';
 import { ITEM, EQUIP, equipStats, itemName } from '../../data/items';
 import { TECH } from '../../data/techniques';
@@ -32,7 +32,7 @@ export function CharTab() {
   return <>
     <Panel>
       <div className="row">
-        <div style={{ border: '2px solid #000', boxShadow: '0 0 0 2px var(--gold)', background: '#000', flex: 'none' }}><Px id={faceId(p.sex, p.portrait)} scale={0.75} /></div>
+        <button type="button" title="点击更换头像" aria-label="更换头像" onClick={() => act(x => { x.player.portrait = (x.player.portrait + 1) % 17; })} style={{ border: '2px solid #000', boxShadow: '0 0 0 2px var(--gold)', background: '#000', flex: 'none', padding: 0, cursor: 'pointer' }}><Px id={playerFace(g)} scale={0.75} /></button>
         <div className="grow">
           <div className="lg b">{p.name} {p.titles[0] && <Tag tone="gold">{p.titles[0]}</Tag>}</div>
           <div className="gold">{realmName(p.realm, p.stage)}</div>

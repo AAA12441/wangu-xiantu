@@ -3154,5 +3154,41 @@
   "license": "OpenAI 服务条款：生成内容归使用者所有",
   "file": "art-sheets",
   "date": "2026-12-10"
+ },
+ "portrait_my_1": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "MY_portrait_ages.webp",
+  "date": "2026-12-10"
+ },
+ "portrait_my_2": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "MY_portrait_ages.webp",
+  "date": "2026-12-10"
+ },
+ "portrait_my_3": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "MY_portrait_ages.webp",
+  "date": "2026-12-10"
+ },
+ "portrait_my_4": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "MY_portrait_ages.webp",
+  "date": "2026-12-10"
+ },
+ "portrait_my_5": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "MY_portrait_ages.webp",
+  "date": "2026-12-10"
+ },
+ "portrait_my_6": {
+  "source": "ChatGPT image generation (user-provided)",
+  "license": "user-generated",
+  "file": "MY_portrait_ages.webp",
+  "date": "2026-12-10"
  }
 }
