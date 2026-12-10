@@ -23,15 +23,15 @@ const BG = ['magenta', 'transparent', 'checker'];
 const sheets = await buildLayout(), originals = {};
 for (const sh of sheets) {
   const g = GRIDS[sh.grid], [W, H] = g.canvas, comp = [], bgKind = sh.kind === 'fx' ? 'black' : sh.kind === 'sprite' || sh.kind === 'decor' || sh.kind === 'ui' ? BG[sh.no % 3] : 'none';
-  // 参考图重绘：直接把参考图当作"ChatGPT 的输出"，应能还原原图
-  if (sh.kind === 'ref') { const c = sh.cells[0]; originals[c.id] = await raw(path.join('public', REG[c.id].path)); fs.copyFileSync(sh.ref, path.join(IN, `${sh.file}.png`)); continue; }
+  // 参考图重绘：直接把参考图当作"ChatGPT 的输出"，应能还原参考图所用的旧素材
+  if (sh.kind === 'ref') { const c = sh.cells[0]; const a = GRIDS[sh.grid].area; originals[c.id] = sh.sub === 'map' ? await raw(await sharp(sh.ref).extract({ left: a.x, top: a.y, width: a.w, height: a.h }).resize(480, 624, { kernel: 'nearest' }).png().toBuffer()) : await raw(sh.ref.replace(/\.png$/, '.orig.png')); fs.copyFileSync(sh.ref, path.join(IN, `${sh.file}.png`)); continue; }
   if (sh.kind === 'fx') {
     for (let r = 0; r < sh.cells.length; r++) { const c = sh.cells[r], strip = await raw(`public/assets/effects/${c.id}.png`); originals[c.id] = strip;
       for (let k = 0; k < c.frames; k++) { const rc = cellRect(sh.grid, r * 8 + k), fr = await raw(`public/assets/effects/${c.id}.png`, { x: k * 64, y: 0, w: 64, h: 64 }); comp.push({ input: await scaled(fr, 120, 120), left: Math.round(rc.x + 4), top: Math.round(rc.y + 4) }); } }
   } else for (let i = 0; i < sh.cells.length; i++) {
     const c = sh.cells[i], rc = cellRect(sh.grid, i), src = await srcOf(c.id); originals[c.id] = src;
     if (sh.kind === 'tile') { const t = await scaled(src, 128, 128); for (const [dx, dy] of [[0, 0], [128, 0], [0, 128], [128, 128]]) comp.push({ input: t, left: rc.x + dx, top: rc.y + dy }); continue; }
-    if (c.mode === 'tile') { const t = await scaled(src, Math.round(rc.w / 2), Math.round(rc.h / 2)); for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) comp.push({ input: t, left: Math.round(rc.x + dx * rc.w / 2), top: Math.round(rc.y + dy * rc.h / 2) }); continue; }
+    if (c.mode === 'tile') { const q = Math.round(rc.w * 0.4), m = Math.round((rc.w - 2 * q) / 2); const t = await scaled(src, q, q); for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) comp.push({ input: t, left: Math.round(rc.x + m + dx * q), top: Math.round(rc.y + m + dy * q) }); continue; } // 留出边距，不贴画布边缘
     if (sh.kind === 'panel') { comp.push({ input: await scaled(src, Math.round(rc.w - 10), Math.round(rc.h - 10), 'nearest'), left: Math.round(rc.x + 5), top: Math.round(rc.y + 5) }); continue; }
     const k = sh.kind === 'decor' ? 6 : Math.max(1, Math.floor(Math.min((rc.w * 0.78) / src.w, (rc.h * 0.78) / src.h))), w = src.w * k, h = src.h * k;
     const jx = Math.round((rnd() - 0.5) * rc.w * 0.14), jy = Math.round((rnd() - 0.5) * rc.h * 0.14);
