@@ -19,7 +19,18 @@ async function drain(max = 12) {
 }
 await page.goto(URL); await page.waitForTimeout(1500); await shot('01_title');
 await click('新的旅程'); await click('开始'); await page.waitForTimeout(500); await shot('02_create');
-await click('出身'); await shot('03_create_origin'); await click('踏上仙途'); await page.waitForTimeout(1500); console.log('after start:', errors.join(' || ').slice(0, 800), (await page.locator('body').innerText()).slice(0, 120)); await drain(); await shot('04_home');
+// 天命石碑：开启 → 滚动 → 结果；重掷并跳过动画；刷新页面后结果与剩余次数不变
+await click('开启天命'); await page.waitForTimeout(700); await page.screenshot({ path: `${OUT}/02b_spinning.png` });
+await page.getByRole('button', { name: /接受天命/ }).waitFor({ timeout: 15000 }); await shot('03_create_result');
+const resA = await page.locator('.fate-text').first().innerText();
+await click('重掷天命'); await page.waitForTimeout(300); await click('跳过动画'); await page.getByRole('button', { name: /接受天命/ }).waitFor({ timeout: 8000 });
+const resB = await page.locator('.fate-text').first().innerText(), left = await page.getByRole('button', { name: /重掷天命/ }).innerText();
+console.log('reroll changed:', resA !== resB, '|', left);
+await page.reload(); await page.waitForTimeout(1500); await click('新的旅程'); await click('开始'); await page.getByRole('button', { name: /接受天命/ }).waitFor({ timeout: 8000 });
+const resC = await page.locator('.fate-text').first().innerText(), left2 = await page.getByRole('button', { name: /重掷天命/ }).innerText();
+if (resC !== resB || left2 !== left) errors.push(`刷新后天命改变：${left} → ${left2}`); else console.log('refresh kept fate & count:', left2);
+await page.locator('.stele').scrollIntoViewIfNeeded(); await shot('03_create_stele');
+await click('接受天命'); await page.waitForTimeout(1500); console.log('after start:', errors.join(' || ').slice(0, 800), (await page.locator('body').innerText()).slice(0, 120)); await drain(); await shot('04_home');
 await click('打坐修炼'); await page.locator('.hud .speed button').nth(4).click(); await page.waitForTimeout(5000); await drain(); await shot('05_cultivating');
 await click('世界', { exact: true }); await page.waitForTimeout(1200); await shot('06_world');
 await click('角色', { exact: true }); await shot('07_char'); await click('储物袋'); await shot('08_bag'); await click('返回');

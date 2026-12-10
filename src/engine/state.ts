@@ -3,6 +3,7 @@ import type { GameState, LogEntry, Prompt, Settings, Mode } from '../core/types'
 import { CFG } from '../data/config';
 import { createWorld } from './world';
 import { createPlayer, type NewPlayerOpts } from './player';
+import { applyFate } from './fate';
 
 export const defaultSettings = (): Settings => ({ speed: 1, music: true, sfx: true, musicVol: 0.5, sfxVol: 0.7, advisor: true, autoBattle: false, battleSpeed: 1, pauseOnNews: false, tutorial: true });
 
@@ -25,6 +26,7 @@ export function newGame(seed: number, opts: NewPlayerOpts, slot = 0): GameState 
   const g = { v: CFG.save.version, seed, rng: seed | 0 || 1, day: 0, hour: 3, player: null as never, world: {} as never, log: [], prompts: [], nextPid: 1, nextUid: 1, settings: defaultSettings(), meta: { created: Date.now(), saved: Date.now(), playSec: 0, slot, name: opts.name } } as GameState;
   createWorld(g);
   createPlayer(g, opts);
+  if (opts.fate) { const got = applyFate(g, opts.fate.draw, opts.fate.draws); log(g, `天命：${g.player.fate?.grade ?? ''}。${got.length ? '随身机缘：' + got.join('、') + '。' : ''}`, 'info'); }
   log(g, `${opts.name}的修行之路，自此开始。`, 'info');
   return g;
 }

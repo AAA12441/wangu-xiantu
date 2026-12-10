@@ -1,4 +1,6 @@
 // 角色相关：角色总览（标签页）、突破、属性、背包、装备、功法、法则、道途、灵宠。
+import { FATE_SLOTS, SLOT_META } from '../../data/fate';
+import { tierName } from '../../engine/fate';
 import { useState } from 'react';
 import type { Slot as SlotId, LawId, PathId, AttrKey } from '../../core/types';
 import { useStore, act } from '../store';
@@ -34,7 +36,7 @@ export function CharTab() {
         <div className="grow">
           <div className="lg b">{p.name} {p.titles[0] && <Tag tone="gold">{p.titles[0]}</Tag>}</div>
           <div className="gold">{realmName(p.realm, p.stage)}</div>
-          <div className="xs dim">{ageOfPlayer(g)} 岁 / 寿元 {lifespanOf(g)} · {rootTitle(p.roots)} · {PHYSIQUE[p.physique]?.name}</div>
+          <div className="xs dim">{ageOfPlayer(g)} 岁 / 寿元 {lifespanOf(g)} · {rootTitle(p.roots)} · {PHYSIQUE[p.physique]?.name}{p.fate && <> · 命格 <span className="gold">{p.fate.grade}</span></>}</div>
           <div className="xs">战力 <b className="gold">{fmt(playerPower(g))}</b> · {ACTIVITY_NAMES[p.activity.kind]}</div>
         </div>
       </div>
@@ -77,6 +79,11 @@ export function AttrsPage() {
         <KV k="暴击" v={pct(s.crit)} /><KV k="暴伤" v={pct(s.critDmg)} /><KV k="闪避" v={pct(s.dodge)} /><KV k="命中" v={pct(s.hit)} /><KV k="法则压制" v={pct(s.lawPower)} /><KV k="吸血" v={pct(s.leech)} /></div></div>
     </Panel>
     <Panel title="修炼效率" right={'×' + r.total.toFixed(2)}>{r.parts.map((x, i) => <KV key={i} k={x.name} v={'×' + x.v.toFixed(2)} />)}</Panel>
+    {p.fate && <Panel title="命格" right={`${p.fate.grade} · ${p.fate.score}`}>
+      <p className="xs fate-text">{p.fate.text}</p>
+      <div className="row wrap gap4 mt">{FATE_SLOTS.map(k => <span key={k} className={`tag ft${p.fate!.tiers[k] ?? 0}`} style={{ color: 'var(--fc)' }}>{SLOT_META[k].name}·{tierName(p.fate!.tiers[k] ?? 0)}</span>)}</div>
+      {p.fate.underdog && <p className="xs jade mt">逆命之路：每突破一个大境界，修炼与突破加成继续增长。</p>}
+    </Panel>}
     <Panel title="资质">{(Object.keys(ATTR_NAMES) as AttrKey[]).map(k => <KV key={k} k={<>{ATTR_NAMES[k]} <span className="xs">{ATTR_DESC[k]}</span></>} v={p.attrs[k]} />)}</Panel>
     <Panel title="根基">
       <KV k="灵根" v={p.roots.length ? p.roots.map(x => `${ROOT[x.elem].name}${x.purity}`).join(' ') : '无'} />

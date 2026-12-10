@@ -324,6 +324,8 @@ export interface Legacy {
   /** 前世名号 */ past: { name: string; realm: number; stage: number; died: number; cause: string }[];
   /** 继承的感悟、天赋、功法记忆 */ insight: number; talents: string[]; techMemory: string[]; laws: Partial<Record<LawId, number>>;
 }
+/** 天命抽取的存档记录：各槽位稀有度 0–6、机缘、评分与出生评价 */
+export interface FateRecord { tiers: Record<string, number>; chance: string; score: number; grade: string; text: string; underdog?: boolean; draws: number }
 export interface Player {
   name: string; sex: 0 | 1; portrait: number; born: number; lifeBonus: number;
   background: string; birthplace: string;
@@ -349,6 +351,7 @@ export interface Player {
   /** 已使用的限次丹药计数 */ used: Record<string, number>;
   stat: Record<string, number>;
   mode: Mode; legacy?: Legacy;
+  /** 天命抽取结果（旧存档无此字段） */ fate?: FateRecord;
   /** 沙盒：修炼倍率 */ sandMul: number;
   discovered: string[];
   /** 图鉴 */ codex: string[];

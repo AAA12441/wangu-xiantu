@@ -10,6 +10,7 @@ import { log, report } from './state';
 import { addHistory, tickWorld } from './world';
 import { DAYS_YEAR } from '../core/time';
 import { fmt } from '../core/fmt';
+import { applyFate } from './fate';
 
 /** 免死机制（体质/道路/法则）。返回描述文字，表示已化解。 */
 function cheatDeath(g: GameState, cause: string): string | null {
@@ -48,7 +49,7 @@ export function buildLegacy(g: GameState, cause: string): Legacy {
   const keep = 0.25 + (hasLawPerk(p, 'samsara', 0) ? 0.25 : 0) + (p.physique === 'lunhui' ? 0.25 : 0) + (hasPerk(p, 'buddha', 4) ? 0.15 : 0);
   const laws: Partial<Record<LawId, number>> = {}; for (const k in p.laws) laws[k as LawId] = Math.round((p.laws[k as LawId] ?? 0) * keep);
   const techMemory = Object.keys(p.techs).filter(id => p.techs[id].lv >= 2 && TECH[id]).sort((a, b) => TECH[b].grade - TECH[a].grade).slice(0, 3 + (hasLawPerk(p, 'samsara', 2) ? 3 : 0));
-  const talents = [...new Set([...(prev?.talents ?? []), ...p.talents.filter(t => TALENTS.find(x => x.id === t && x.rarity >= 2)).slice(0, 1)])].slice(0, 3);
+  const talents = [...new Set([...(prev?.talents ?? []), ...p.talents.filter(t => TALENTS.find(x => x.id === t && x.rarity >= 2 && x.rarity <= 4)).slice(0, 1)])].slice(0, 3);
   return { life: (prev?.life ?? 1) + 1, past: [...(prev?.past ?? []), { name: p.name, realm: p.realm, stage: p.stage, died: g.day, cause }], insight: Math.round(Math.min(60, p.realm * 4 * keep / 0.25)), talents, techMemory, laws };
 }
 /** 转世：世界继续运转若干年后，新角色降生。前世留名于史，旧识仍在。 */
@@ -58,6 +59,7 @@ export function reincarnate(g: GameState, opts: NewPlayerOpts, cause: string) {
   const years = ri(g, 3, 18); tickWorld(g, years * DAYS_YEAR); g.day += years * DAYS_YEAR;
   g.prompts = []; g.secret = undefined; g.over = undefined;
   const p = createPlayer(g, opts);
+  if (opts.fate) applyFate(g, opts.fate.draw, opts.fate.draws);
   p.legacy = legacy; p.mode = old.mode; p.sandMul = old.sandMul; if (old.physique === 'lunhui') p.flags.lunhuiUsed = 1;
   for (const t of legacy.talents) if (!p.talents.includes(t)) p.talents.push(t);
   p.laws = { ...legacy.laws }; p.insight = 0; p.flags.pastInsight = legacy.insight; p.attrs.wu = clamp(p.attrs.wu + Math.min(15, legacy.life * 3), 1, 100); p.attrs.soul = clamp(p.attrs.soul + Math.min(15, legacy.life * 3), 1, 100);

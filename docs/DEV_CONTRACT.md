@@ -4,7 +4,7 @@
 
 ## 分层
 - `src/core/`   类型（`types.ts` 是全局契约，**只读**；需要新类型就放在自己的文件里）、随机数 `rng.ts`、历法 `time.ts`、数字格式 `fmt.ts`
-- `src/data/`   静态数据：`realms.ts`（境界/世界/等级换算）`regions.ts`（地图）`traits.ts`（灵根/体质/道路/法则/天劫）`sects.ts` `config.ts`（数值配置）
+- `src/data/`   静态数据：`realms.ts`（境界/世界/等级换算）`regions.ts`（地图）`traits.ts`（灵根/体质/道路/法则/天劫）`sects.ts` `fate.ts`（天命抽取内容表）`config.ts`（数值配置，含 `CFG.fate` 天命概率）
 - `src/engine/` 游戏逻辑（纯 TS，不依赖 DOM/React，可在 vitest/node 下运行）
 - `src/render/` 像素渲染（Canvas 2D）：`assets.ts`（AssetManager）`canvas.ts`（fitCanvas/loop/findPath/画质）`Px.tsx`
 - `src/ui/`     React 界面

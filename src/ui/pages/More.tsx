@@ -19,6 +19,7 @@ import { hasMarket } from '../../engine/actions';
 import { Px } from '../kit';
 import { MENU_ICON } from '../skin';
 import { Assets } from '../../render/assets';
+import { getPrefs, setPrefs } from '../prefs';
 
 export function MoreTab() {
   const g = useG(), open = useStore(s => s.open);
@@ -85,6 +86,7 @@ export function SettingsPage() {
       <input type="range" min={0} max={1} step={0.05} value={s.sfxVol} onChange={e => set(() => { s.sfxVol = +e.target.value; })} />
     </Panel>
     <Panel title="画质" right="本机设置">
+      <Toggle on={getPrefs().reduceFx} label="减少动画特效（天命石碑等）" onChange={v => { setPrefs({ reduceFx: v }); useStore.getState().bump(); }} />
       <div className="grid3">{(['low', 'mid', 'high'] as Quality[]).map(x => <Btn key={x} sm kind={q === x ? 'pri' : 'ghost'} onClick={() => { setQuality(x); setQ(x); }}>{{ low: '流畅', mid: '均衡', high: '精致' }[x]}</Btn>)}</div>
       <p className="xs dim mt">流畅：关闭天气与光影、24 帧；均衡：30 帧；精致：完整粒子与光照。</p>
     </Panel>

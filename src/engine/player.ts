@@ -8,6 +8,7 @@ import { TECH } from '../data/techniques';
 import { ITEM, EQUIP, equipStats } from '../data/items';
 import { CFG } from '../data/config';
 import { safe } from '../core/fmt';
+import { fateMods } from './fate';
 
 // ───────── 角色随机生成 ─────────
 export interface Rolled { attrs: Attrs; roots: { elem: Elem; purity: number }[]; physique: string; talents: string[]; portrait: number; age: number }
@@ -27,11 +28,11 @@ export function rollCharacter(r: R, sex: 0 | 1): Rolled {
   const rarityW = [0, 62, 14, 10, 8, 3];
   const physique = wpick(r, PHYSIQUES, p => (p.id === 'feiti' ? 5 : rarityW[p.rarity] / PHYSIQUES.filter(q => q.rarity === p.rarity && q.id !== 'feiti').length)).id;
   const talents: string[] = []; const tn = wpick(r, [1, 2, 3], k => [50, 38, 12][k - 1]);
-  while (talents.length < tn) { const t = wpick(r, TALENTS, x => [0, 30, 22, 9, 3][x.rarity]).id; if (!talents.includes(t)) talents.push(t); }
+  while (talents.length < tn) { const t = wpick(r, TALENTS.filter(x => x.rarity <= 4), x => [0, 30, 22, 9, 3][x.rarity]).id; if (!talents.includes(t)) talents.push(t); }
   return { attrs, roots, physique, talents, portrait: ri(r, 1, 16), age: ri(r, 14, 18) };
 }
 
-export interface NewPlayerOpts { name: string; sex: 0 | 1; background: string; birthplace?: string; mode: Mode; rolled: Rolled; sandMul?: number }
+export interface NewPlayerOpts { name: string; sex: 0 | 1; background: string; birthplace?: string; mode: Mode; rolled: Rolled; sandMul?: number; /** 天命抽取（及已用抽取次数），降生时发放机缘并写入存档 */ fate?: { draw: import('./fate').FateDraw; draws: number } }
 export function createPlayer(g: GameState, o: NewPlayerOpts): Player {
   const bg = BACKGROUND[o.background] ?? BACKGROUND.farmer;
   const attrs = { ...o.rolled.attrs };
@@ -79,6 +80,7 @@ export function collectMods(g: GameState): Mods {
     if (p.physique === 'hundun') { const k = (p.flags.hundunGrow ?? 0) * 0.06; for (const key of ['hpPct', 'atkPct', 'defPct', 'mpPct', 'sensePct'] as const) m[key] = (m[key] ?? 0) + k; if (p.realm < 5) m.cultPct = (m.cultPct ?? 0) - 0.5; }
   }
   for (const t of p.talents) addMods(m, TALENT[t]?.mods);
+  if (p.fate) { const f = fateMods(p); m.cultPct = (m.cultPct ?? 0) + f.cultPct; m.breakPct = (m.breakPct ?? 0) + f.breakPct; m.insightPct = (m.insightPct ?? 0) + f.insightPct; }
   for (const id in p.techs) {
     const d = TECH[id]; if (!d?.mods) continue;
     if (d.kind === 'main' && id !== p.mainTech) continue; // 只有当前主修功法的被动生效

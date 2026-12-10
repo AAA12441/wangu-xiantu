@@ -75,6 +75,11 @@ export const TALENTS: TalentDef[] = [
   { id: 'zhenyan', name: '阵眼天成', rarity: 2, desc: '布阵与破阵成功率 +15%。', mods: { craftPct: 0.05 } },
   { id: 'niming', name: '逆命', rarity: 4, desc: '每次濒死逃生或突破失败后，下一次突破成功率 +8%（可叠加 3 次）。' },
   { id: 'pingfan', name: '平平无奇', rarity: 1, desc: '没有任何特别之处——这本身也许就是一种特别。', attrs: { heart: 3 } },
+  // 以下仅能由天命抽取获得（rarity 5）
+  { id: 'wuxing', name: '五行亲和', rarity: 5, desc: '天地五行之气乐于亲近。修炼 +8%，全抗性 +5%。', mods: { cultPct: 0.08, allRes: 0.05 } },
+  { id: 'tianming', name: '天命之子', rarity: 5, desc: '冥冥中自有天佑。掉落与奇遇收益 +20%，突破 +3%。', mods: { lootPct: 0.2, breakPct: 0.03 }, attrs: { luck: 10 } },
+  { id: 'daoxin', name: '先天道心', rarity: 5, desc: '道心天成，不染尘埃。瓶颈感悟 +35%，突破 +5%。', mods: { insightPct: 0.35, breakPct: 0.05 }, attrs: { heart: 10, wu: 4 } },
+  { id: 'wangu', name: '万古无双', rarity: 5, desc: '万古以来独此一人。修炼 +30%，突破 +8%，感悟 +20%，寿元 +60 年，五项资质各 +6。', mods: { cultPct: 0.3, breakPct: 0.08, insightPct: 0.2, lifespan: 60 }, attrs: { wu: 6, bone: 6, luck: 6, soul: 6, heart: 6 } },
 ];
 export const TALENT: Record<string, TalentDef> = Object.fromEntries(TALENTS.map(t => [t.id, t]));
 
@@ -87,6 +92,9 @@ export const BACKGROUNDS: BackgroundDef[] = [
   { id: 'orphan', name: '孤儿', desc: '吃百家饭长大，无牵无挂，命硬。', lingshi: 0, items: {}, attrs: { heart: 8, luck: 4 }, regions: ['qingshi', 'yunlan'] },
   { id: 'refugee', name: '流民', desc: '战乱中流离失所，见惯了生死。', lingshi: 2, items: { herb1: 1 }, attrs: { heart: 6, bone: 2, luck: -3 }, regions: ['heifeng', 'qingshi'], flags: { hardened: 1 } },
   { id: 'scholar', name: '书香门第', desc: '饱读诗书，未及弱冠已通晓百家典籍。', lingshi: 40, items: {}, attrs: { wu: 8, bone: -3 }, regions: ['yunlan'] },
+  { id: 'hidden', name: '隐世世家', desc: '世代隐居深山的修仙世家嫡系，族中长辈皆是修士，自幼以灵药沐浴。', lingshi: 150, items: { pill_qi2: 3, pill_break4: 1 }, attrs: { wu: 4, soul: 4, bone: 2 }, regions: ['yunlan'], techs: ['tunaju', 'qingshen_shu'], flags: { knowsCultivation: 1 } },
+  { id: 'xianmen', name: '仙门遗孤', desc: '覆灭仙门最后的血脉，被老仆护着逃入凡尘，身上带着宗门遗物。', lingshi: 260, items: { pill_qi2: 4, pill_break4: 2, pill_cult1: 2 }, attrs: { wu: 6, soul: 6, bone: 4 }, regions: ['yunlan', 'qingshi'], techs: ['fenglei_jue'], flags: { knowsCultivation: 1 } },
+  { id: 'zhexian', name: '谪仙转世', desc: '天上谪仙历劫下凡，生而知之，梦中常见云海仙宫。', lingshi: 120, items: { pill_cult1: 3, pill_break4: 2 }, attrs: { wu: 10, soul: 10, heart: 6 }, regions: ['qingshi', 'yunlan'], techs: ['juling_gong'], flags: { knowsCultivation: 1 } },
 ];
 export const BACKGROUND: Record<string, BackgroundDef> = Object.fromEntries(BACKGROUNDS.map(b => [b.id, b]));
 export const ATTR_NAMES: Record<AttrKey, string> = { wu: '悟性', luck: '气运', heart: '心性', bone: '根骨', soul: '神魂' };

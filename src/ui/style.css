@@ -114,3 +114,53 @@ h1,h2,h3,p{margin:0}
 .skin .bar:not(.thin){border-color:transparent;box-shadow:none;border-image:var(--ui-bar) 8/4px}
 .skin .tag:not(.good):not(.bad):not(.gold){box-shadow:none;border:0;border-image:var(--ui-tag) 8 fill/4px;border-style:solid;border-width:1px;border-color:transparent}
 .li>.px{flex:none}
+
+/* ───────── 天命石碑 ───────── */
+.ft0{--fc:#9aa3a8}.ft1{--fc:#6fcf6a}.ft2{--fc:#5aa0f0}.ft3{--fc:#b07cf0}.ft4{--fc:#f3c85a}.ft5{--fc:#ff5a4a}.ft6{--fc:#fff}
+.stele{position:relative;overflow:hidden;background:linear-gradient(180deg,#2a3038 0%,#20252c 40%,#1a1e24 100%)}
+.stele::before{content:'';position:absolute;inset:0;pointer-events:none;opacity:.35;background:
+  repeating-linear-gradient(90deg,transparent 0 14px,rgba(0,0,0,.18) 14px 15px),repeating-linear-gradient(0deg,transparent 0 22px,rgba(255,255,255,.03) 22px 23px)}
+.stele-h{justify-content:center!important;gap:10px}
+.stele-h span{color:var(--gold);letter-spacing:.4em;text-shadow:0 0 6px rgba(243,200,90,.45),2px 2px 0 #000}
+.stele-rows{display:flex;flex-direction:column;gap:3px;position:relative}
+.stele .fr{position:relative;display:grid;grid-template-columns:22px 62px 1fr 40px;align-items:center;gap:6px;min-height:30px;padding:2px 6px;
+  background:rgba(0,0,0,.32);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+.stele .fi{display:flex;align-items:center;justify-content:center}
+.stele .fn{font-size:12px;color:#c8c2b0;letter-spacing:.08em}
+.stele .reel{position:relative;overflow:hidden;height:24px;background:#0c0f13;box-shadow:inset 0 2px 0 #000,inset 0 -1px 0 rgba(255,255,255,.08);
+  display:flex;align-items:center;padding:0 8px;font-size:14px;white-space:nowrap}
+.stele .reel b{display:block;font-weight:700;color:#8d978f;overflow:hidden;text-overflow:ellipsis}
+.stele .rolling .reel b{animation:reel .09s steps(2) infinite;color:#cfd8d2;filter:blur(.3px)}
+@keyframes reel{0%{transform:translateY(-6px);opacity:.6}100%{transform:translateY(6px);opacity:.9}}
+.stele .landed .reel b{color:var(--fc);animation:land .35s steps(4)}
+@keyframes land{0%{transform:translateY(-10px) scale(1.25)}60%{transform:translateY(2px)}100%{transform:none}}
+.stele .landed{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--fc) 55%,transparent)}
+.stele .landed.ft3,.stele .landed.ft4,.stele .landed.ft5,.stele .landed.ft6{background:linear-gradient(90deg,color-mix(in srgb,var(--fc) 22%,transparent),rgba(0,0,0,.3) 70%)}
+.stele .landed.ft4 .reel b,.stele .landed.ft5 .reel b{text-shadow:0 0 6px var(--fc),1px 1px 0 #000}
+.ftag{font-size:11px;text-align:right;color:var(--fc,#9aa3a8);font-weight:700}
+.ft6 .reel b,.ftag.ft6,.fgrade.ft6,.stele .landed.ft6 .ftag{background:linear-gradient(90deg,#ff5a4a,#f3c85a,#6fcf6a,#5aa0f0,#b07cf0,#ff5a4a);background-size:200% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent!important;animation:rainbow 1.2s linear infinite}
+@keyframes rainbow{to{background-position:200% 0}}
+.stele .landed.ft6{box-shadow:inset 0 0 0 1px #fff,0 0 10px rgba(255,255,255,.4)}
+/* 灵气粒子 */
+.stele .qi{position:absolute;left:55%;top:50%;width:0;height:0;pointer-events:none}
+.stele .qi i{position:absolute;width:4px;height:4px;background:var(--fc);box-shadow:0 0 4px var(--fc);animation:qi .8s steps(8) forwards;transform:rotate(var(--a)) translateX(0)}
+@keyframes qi{to{transform:rotate(var(--a)) translateX(70px);opacity:0}}
+.stele.spin::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 120%,rgba(127,224,208,.18),transparent 60%);animation:breath 1.2s ease-in-out infinite alternate}
+@keyframes breath{from{opacity:.4}to{opacity:1}}
+.stele.shake{animation:shake .5s steps(6) 2}
+@keyframes shake{0%,100%{transform:none}25%{transform:translate(-3px,1px)}50%{transform:translate(3px,-2px)}75%{transform:translate(-2px,2px)}}
+/* 天地异象 */
+.omen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;pointer-events:none;animation:omen 2.6s steps(26) forwards}
+.omen b{font-size:30px;letter-spacing:.3em;color:#fff6d8;text-shadow:0 0 12px #f3c85a,3px 3px 0 #000}
+.omen small{color:#f3dc9a;text-shadow:2px 2px 0 #000}
+.omen.o5{background:radial-gradient(circle at 50% 45%,rgba(243,200,90,.55),rgba(255,90,74,.25) 45%,rgba(0,0,0,.2) 75%)}
+.omen.o6{background:conic-gradient(from 0deg at 50% 45%,rgba(255,90,74,.5),rgba(243,200,90,.5),rgba(111,207,106,.5),rgba(90,160,240,.5),rgba(176,124,240,.5),rgba(255,90,74,.5))}
+.omen.o6 b{background:linear-gradient(90deg,#ff5a4a,#f3c85a,#6fcf6a,#5aa0f0,#b07cf0);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(2px 2px 0 #000)}
+@keyframes omen{0%{opacity:0;transform:scale(1.4)}8%{opacity:1;transform:none;filter:brightness(2.2)}14%{filter:none}80%{opacity:1}100%{opacity:0}}
+.omen.lite{animation:none;opacity:.9}
+.stele.lite .qi,.stele.lite::after{display:none}
+.stele.lite .rolling .reel b{animation:none}
+.fgrade{display:inline-block;font-size:26px;font-weight:700;letter-spacing:.2em;color:var(--fc);text-shadow:2px 2px 0 #000,0 0 10px color-mix(in srgb,var(--fc) 50%,transparent);margin:2px 0 6px}
+.fate-text{line-height:1.75;text-indent:2em;color:#e9e4d4}
+@media (max-width:360px){.stele .fr{grid-template-columns:20px 54px 1fr 34px;gap:4px}.stele .reel{font-size:13px}}
