@@ -5,3 +5,5 @@ dev-dist
 .DS_Store
 art-in/
 assets-import/_preview/
+assets-import/
+e2e-shots/
