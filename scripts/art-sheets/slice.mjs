@@ -132,8 +132,19 @@ async function uiCell(im, fg, box, c, warn) {
   const bb = bboxOf(box); if (!bb) { warn('格子是空的'); return null; }
   const cut = crop(im, bb.x0, bb.y0, bb.w, bb.h);
   for (let y = 0; y < bb.h; y++) for (let x = 0; x < bb.w; x++) if (!fg[(bb.y0 + y) * im.w + bb.x0 + x]) cut.d[(y * bb.w + x) * 4 + 3] = 0;
-  const r = Math.abs(Math.log((bb.w / bb.h) / (c.target[0] / c.target[1]))); if (r > 0.35) warn(`宽高比 ${(bb.w / bb.h).toFixed(2)} 与要求的 ${(c.target[0] / c.target[1]).toFixed(2)} 相差较大，拉伸后可能变形`);
-  const out = await pixelize(await resize(cut, c.target[0], c.target[1], 'cubic'), 32);
+  const [tw, th] = c.target, r = Math.log((bb.w / bb.h) / (tw / th));
+  let out;
+  if (Math.abs(r) > 0.15) {
+    // 宽高比不符：按较短边等比缩放，再取两端各一半拼接（九宫格的边中段可平铺，拼接不会变形）
+    const wide = r > 0, k = wide ? th / bb.h : tw / bb.w, sw = Math.max(tw, Math.round(bb.w * k)), sh = Math.max(th, Math.round(bb.h * k));
+    const big = await resize(cut, sw, sh, 'cubic'), o = img(tw, th);
+    for (let y = 0; y < th; y++) for (let x = 0; x < tw; x++) {
+      const sx = wide ? (x < tw / 2 ? x : sw - tw + x) : x, sy = wide ? y : (y < th / 2 ? y : sh - th + y), a = (sy * sw + sx) * 4, b = (y * tw + x) * 4;
+      for (let q = 0; q < 4; q++) o.d[b + q] = big.d[a + q];
+    }
+    out = await pixelize(o, 32);
+    if (Math.abs(r) > 1.5) warn(`宽高比 ${(bb.w / bb.h).toFixed(2)} 与要求的 ${(tw / th).toFixed(2)} 相差很大，已按九宫格拼接，请目视检查`);
+  } else out = await pixelize(await resize(cut, tw, th, 'cubic'), 32);
   if (c.hollow) { const cx = c.target[0] >> 1, cy = c.target[1] >> 1; if (out.d[(cy * out.w + cx) * 4 + 3]) warn('框体中心不是镂空的（应为背景色）'); }
   return out;
 }

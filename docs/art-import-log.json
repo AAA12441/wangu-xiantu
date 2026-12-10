@@ -2644,5 +2644,515 @@
   "license": "user-generated",
   "file": "art-sheets",
   "date": "2026-12-10"
+ },
+ "ui_panel": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "ui_dialog": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "ui_btn": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "ui_btn_down": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "ui_btn_pri": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "ui_btn_jade": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "ui_btn_danger": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "ui_btn_ghost": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "ui_tab": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "ui_tab_on": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "ui_slot": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "ui_list": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "ui_header": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "ui_nav": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "ui_input": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "ui_face": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "ui_advice": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "ui_bar": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "ui_tag": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "ui_bg": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "ui_divider": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "ui_nav_on": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "ui_dot": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "ui_nav_home": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "ui_nav_world": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "ui_nav_char": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "ui_nav_sect": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "ui_nav_more": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "ui_ic_stone": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "ui_ic_back": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "ui_ic_close": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "ui_ic_pause": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "ui_ic_play": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "ui_ic_fast": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "ui_ic_auto": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "ui_ic_settings": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "ui_ic_save": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "ui_ic_bag": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "ui_ic_tech": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "ui_ic_craft": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "ui_ic_trade": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "ui_ic_people": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "ui_ic_rank": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "ui_ic_codex": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "ui_ic_lock": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "ui_ic_warn": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "ui_ic_check": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "frame_g1": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "frame_g2": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "frame_g3": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "frame_g4": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "frame_g5": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "frame_g6": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "frame_g7": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "frame_g8": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "frame_g9": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "frame_g10": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "worldmap_0": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "worldmap_1": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "worldmap_2": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "worldmap_3": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "worldmap_4": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "worldmap_5": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "worldmap_6": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "worldmap_7": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "char_body_f": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "char_body_m": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "char_outfit_cloth": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "char_outfit_demon": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "char_outfit_fayi": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "char_outfit_martial": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "char_outfit_monk": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "char_outfit_noble": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "char_outfit_robe": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "char_hair_0": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "char_hair_1": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "char_hair_2": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "char_hair_3": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "char_hair_4": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "char_hair_6": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "char_hair_7": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "char_acc_halo": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "char_acc_hat": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "char_acc_mask": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
+ },
+ "char_fx_fly": {
+  "source": "ChatGPT 图像生成（OpenAI）；提示词见 docs/ART_PROMPTS_CHATGPT_UI.md",
+  "license": "OpenAI 服务条款：生成内容归使用者所有",
+  "file": "art-sheets",
+  "date": "2026-12-10"
  }
 }
