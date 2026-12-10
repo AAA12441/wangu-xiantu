@@ -14,6 +14,8 @@ export const SPECS = [
   { re: /^tiles_/, cat: 'tilesets', cn: '图块集', en: 'tileset', alpha: true, facing: '俯视 3/4', layout: '32×32 网格，侧车 json 给出名称→索引或精灵矩形', usage: '局部场景、秘境', prompt: '像素图块集 32×32', promptEn: 'pixel art 32x32 tileset' },
   { re: /^bld_/, cat: 'buildings', cn: '建筑', en: 'building', alpha: true, facing: '俯视 3/4', layout: '单图（部分含动画帧），侧车 json 给出占地、灯光', usage: '城镇、宗门（随等级变化）', prompt: '东方古建筑像素图', promptEn: 'pixel art east asian building, top-down 3/4' },
   { re: /^mapicon_/, cat: 'ui', cn: '地图图标', en: 'map node icon', size: [24, 24], alpha: true, facing: '—', layout: '单帧', usage: '世界地图地点标记', prompt: '像素地图图标', promptEn: 'pixel art map icon' },
+  { re: /^ui_(nav_(home|world|char|sect|more)|ic_)/, cat: 'ui', cn: '界面图标', en: 'ui icon', size: [48, 48], alpha: true, facing: '—', layout: '单帧（2 倍像素，CSS 显示 24×24）', usage: '底部导航、顶栏、按钮', prompt: '像素界面图标', promptEn: 'pixel art ui icon' },
+  { re: /^ui_/, cat: 'ui', cn: '界面框体', en: 'ui frame', alpha: true, facing: '—', layout: '九宫格（侧车 json 的 slice 为切边像素；2 倍像素绘制）', usage: '面板、按钮、页签、对话框等界面皮肤', prompt: '像素界面框体', promptEn: 'pixel art ui frame' },
   { re: /^frame_g/, cat: 'ui', cn: '品阶边框', en: 'grade frame', size: [36, 36], alpha: true, facing: '—', layout: '单帧', usage: '物品格品阶边框（同时显示品阶文字）', prompt: '像素物品框', promptEn: 'pixel art item slot frame' },
   { re: /^sect_/, cat: 'ui', cn: '宗门徽记', en: 'sect emblem', size: [32, 32], alpha: true, facing: '—', layout: '单帧', usage: '宗门列表', prompt: '像素宗门徽记', promptEn: 'pixel art sect emblem' },
   { re: /^app_icon/, cat: 'ui', cn: '应用图标', en: 'app icon', alpha: true, facing: '—', layout: '单帧', usage: 'PWA 图标源', prompt: '像素应用图标', promptEn: 'pixel art app icon' },

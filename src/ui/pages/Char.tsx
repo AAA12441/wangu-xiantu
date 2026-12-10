@@ -3,6 +3,8 @@ import { useState } from 'react';
 import type { Slot as SlotId, LawId, PathId, AttrKey } from '../../core/types';
 import { useStore, act } from '../store';
 import { useG, Btn, Bar, Panel, KV, Page, Tabs, Tag, Empty, Sheet, Slot, Px, fmt, pct, modLines, gradeName, equipGradeName, qualityName, useConfirm } from '../kit';
+import { MENU_ICON } from '../skin';
+import { Assets } from '../../render/assets';
 import { faceId } from '../Hud';
 import { realmName, REALMS, PROF_NAMES, lvName, lvOf } from '../../data/realms';
 import { ITEM, EQUIP, equipStats, itemName } from '../../data/items';
@@ -41,7 +43,7 @@ export function CharTab() {
       </div>
       <div className="row wrap gap4 mt">{(Object.keys(ATTR_NAMES) as AttrKey[]).map(k => <Tag key={k}>{ATTR_NAMES[k]} {p.attrs[k]}</Tag>)}</div>
     </Panel>
-    {links.map(([id, name, sub]) => <button key={id} type="button" className="li" onClick={() => open(id)}><span className="grow b">{name}</span><span className="xs dim">{sub}</span><span className="gold">›</span></button>)}
+    {links.map(([id, name, sub]) => <button key={id} type="button" className="li" onClick={() => open(id)}>{MENU_ICON[id] && Assets.has(MENU_ICON[id]) && <Px id={MENU_ICON[id]} scale={0.5} />}<span className="grow b">{name}</span><span className="xs dim">{sub}</span><span className="gold">›</span></button>)}
   </>;
 }
 

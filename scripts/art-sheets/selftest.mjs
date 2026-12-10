@@ -22,13 +22,16 @@ const srcOf = async id => {
 const BG = ['magenta', 'transparent', 'checker'];
 const sheets = await buildLayout(), originals = {};
 for (const sh of sheets) {
-  const g = GRIDS[sh.grid], [W, H] = g.canvas, comp = [], bgKind = sh.kind === 'fx' ? 'black' : sh.kind === 'sprite' || sh.kind === 'decor' ? BG[sh.no % 3] : 'none';
+  const g = GRIDS[sh.grid], [W, H] = g.canvas, comp = [], bgKind = sh.kind === 'fx' ? 'black' : sh.kind === 'sprite' || sh.kind === 'decor' || sh.kind === 'ui' ? BG[sh.no % 3] : 'none';
+  // 参考图重绘：直接把参考图当作"ChatGPT 的输出"，应能还原原图
+  if (sh.kind === 'ref') { const c = sh.cells[0]; originals[c.id] = await raw(path.join('public', REG[c.id].path)); fs.copyFileSync(sh.ref, path.join(IN, `${sh.file}.png`)); continue; }
   if (sh.kind === 'fx') {
     for (let r = 0; r < sh.cells.length; r++) { const c = sh.cells[r], strip = await raw(`public/assets/effects/${c.id}.png`); originals[c.id] = strip;
       for (let k = 0; k < c.frames; k++) { const rc = cellRect(sh.grid, r * 8 + k), fr = await raw(`public/assets/effects/${c.id}.png`, { x: k * 64, y: 0, w: 64, h: 64 }); comp.push({ input: await scaled(fr, 120, 120), left: Math.round(rc.x + 4), top: Math.round(rc.y + 4) }); } }
   } else for (let i = 0; i < sh.cells.length; i++) {
     const c = sh.cells[i], rc = cellRect(sh.grid, i), src = await srcOf(c.id); originals[c.id] = src;
     if (sh.kind === 'tile') { const t = await scaled(src, 128, 128); for (const [dx, dy] of [[0, 0], [128, 0], [0, 128], [128, 128]]) comp.push({ input: t, left: rc.x + dx, top: rc.y + dy }); continue; }
+    if (c.mode === 'tile') { const t = await scaled(src, Math.round(rc.w / 2), Math.round(rc.h / 2)); for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) comp.push({ input: t, left: Math.round(rc.x + dx * rc.w / 2), top: Math.round(rc.y + dy * rc.h / 2) }); continue; }
     if (sh.kind === 'panel') { comp.push({ input: await scaled(src, Math.round(rc.w - 10), Math.round(rc.h - 10), 'nearest'), left: Math.round(rc.x + 5), top: Math.round(rc.y + 5) }); continue; }
     const k = sh.kind === 'decor' ? 6 : Math.max(1, Math.floor(Math.min((rc.w * 0.78) / src.w, (rc.h * 0.78) / src.h))), w = src.w * k, h = src.h * k;
     const jx = Math.round((rnd() - 0.5) * rc.w * 0.14), jy = Math.round((rnd() - 0.5) * rc.h * 0.14);
@@ -48,7 +51,7 @@ for (const sh of sheets) {
   const r = sh.cells.map(c => { const o = outputs[c.id]; return o ? cmp(originals[c.id], o) : { iou: 0, diff: 999, missing: true }; });
   const iou = r.reduce((a, b) => a + b.iou, 0) / r.length, diff = r.reduce((a, b) => a + Math.min(b.diff, 255), 0) / r.length, worst = Math.min(...r.map(x => x.iou)), miss = r.filter(x => x.missing).length;
   // 地面装饰多为零散的单像素点，缩放后位置会有一两像素偏差，只要求不缺失且平均交并比过半
-  const ok = sh.kind === 'fx' || sh.kind === 'panel' ? miss === 0 : sh.kind === 'decor' ? miss === 0 && iou > 0.5 : miss === 0 && worst > 0.4 && iou > 0.85;
+  const ok = sh.kind === 'fx' || sh.kind === 'panel' ? miss === 0 : sh.kind === 'ref' ? miss === 0 && worst > 0.95 && diff < 12 : sh.kind === 'decor' ? miss === 0 && iou > 0.5 : miss === 0 && worst > 0.4 && iou > 0.85;
   if (!ok) bad++; const low = sh.cells.map((c, i) => [c.id, r[i].iou]).filter(x => x[1] < 0.7).map(x => `${x[0]}=${x[1].toFixed(2)}`); rows.push(`${ok ? '✓' : '✗'} ${sh.file.padEnd(18)} ${sh.kind.padEnd(6)} 平均IoU ${iou.toFixed(3)} 最差 ${worst.toFixed(3)} 色差 ${diff.toFixed(1)} 缺失 ${miss}${low.length && sh.kind !== 'fx' ? '  偏低：' + low.join(' ') : ''}`);
 }
 console.log(rows.join('\n'));

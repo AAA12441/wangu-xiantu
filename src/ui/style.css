@@ -87,3 +87,30 @@ h1,h2,h3,p{margin:0}
 @media (min-width:481px){body{background:#05070b radial-gradient(#141a28,#05070b)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .px{display:inline-block;background-repeat:no-repeat;flex:none;vertical-align:middle}.px-missing{background:repeating-linear-gradient(45deg,#2a3247 0 4px,#1b2130 4px 8px)}
+/* ───── 像素界面皮肤（.skin 由 src/ui/skin.ts 在 ui_* 素材加载后加上）─────
+   框体为 2 倍像素绘制：切边 16 素材像素 = 8 CSS 像素。保留原有 2px 边框占位，框体向内覆盖内边距，布局不变。 */
+.skin .app,.skin .page{background:var(--bg) var(--ui-bg) repeat;background-size:32px 32px}
+.skin .pn,.skin .dlg,.skin .btn,.skin .li,.skin .slot,.skin .toast,.skin .advice:not(.urgent),.skin .tabs button,.skin input,.skin select,.skin .hud,.skin .nav,.skin .page>header{border:2px solid transparent;box-shadow:none;background:none;image-rendering:pixelated}
+.skin .pn{border-image:var(--ui-panel) 16 fill/8px}
+.skin .dlg{border-image:var(--ui-dialog) 16 fill/8px;box-shadow:0 8px 0 rgba(0,0,0,.5)}
+.skin .dlg h2::after{content:"";display:block;width:48px;height:8px;margin:4px auto 0;background:var(--ui-divider) center/48px 8px no-repeat}
+.skin .btn{border-image:var(--ui-btn) 16 fill/8px}
+.skin .btn:active{border-image-source:var(--ui-btn-down);box-shadow:none}
+.skin .btn.pri{border-image-source:var(--ui-btn-pri)}.skin .btn.jade{border-image-source:var(--ui-btn-jade)}.skin .btn.danger{border-image-source:var(--ui-btn-danger)}
+.skin .btn.ghost{border-image:var(--ui-btn-ghost) 16/8px}
+.skin .btn.pri:active,.skin .btn.jade:active,.skin .btn.danger:active{filter:brightness(.85)}
+.skin .tabs button{border-image:var(--ui-tab) 16 fill/8px;padding:6px 12px}.skin .tabs button.on{border-image-source:var(--ui-tab-on)}
+.skin .slot{border-image:var(--ui-slot) 16 fill/8px}
+.skin .li{border-image:var(--ui-list) 16 fill/8px}.skin .li:active{filter:brightness(1.15)}.skin .li.on{box-shadow:0 0 0 2px var(--gold)}
+.skin .toast{border-image:var(--ui-toast) 16 fill/8px;background:none}.skin .toast.bad{border-image:none;border-color:var(--ink);background:#10131c;box-shadow:inset 0 0 0 2px var(--red)}
+.skin .advice:not(.urgent){border-image:var(--ui-advice) 16 fill/8px}
+.skin input,.skin select{border-image:var(--ui-input) 16 fill/8px}.skin input:focus{filter:brightness(1.2)}
+.skin .hud,.skin .page>header{border-image:var(--ui-header) 16 fill/8px}
+.skin .hud .face{position:relative;box-shadow:none;border-color:transparent}.skin .hud .face::after{content:"";position:absolute;inset:0;border:2px solid transparent;border-image:var(--ui-face) 16/8px;pointer-events:none}
+.skin .nav{border-image:var(--ui-nav) 16 fill/8px}
+.skin .nav button.on::before{left:30%;right:30%;height:8px;background:var(--ui-nav-on) center/24px 8px no-repeat}
+.skin .nav button:not(.on) .px{filter:grayscale(.7) brightness(.75)}
+.skin .nav .dot{width:8px;height:8px;background:var(--ui-dot) center/8px 8px;box-shadow:none}
+.skin .bar:not(.thin){border-color:transparent;box-shadow:none;border-image:var(--ui-bar) 8/4px}
+.skin .tag:not(.good):not(.bad):not(.gold){box-shadow:none;border:0;border-image:var(--ui-tag) 8 fill/4px;border-style:solid;border-width:1px;border-color:transparent}
+.li>.px{flex:none}

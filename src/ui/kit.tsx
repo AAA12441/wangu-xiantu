@@ -30,7 +30,7 @@ export function Tabs<T extends string>(p: { items: [T, string][]; value: T; onCh
 /** 全屏子页面（带返回） */
 export function Page(p: { title: string; right?: ReactNode; children: ReactNode; onBack?: () => void }) {
   const back = useStore(s => s.back);
-  return <div className="page"><header><Btn sm kind="ghost" onClick={p.onBack ?? back}>返回</Btn><h2>{p.title}</h2><div style={{ minWidth: 56, textAlign: 'right' }}>{p.right}</div></header><div className="body">{p.children}</div></div>;
+  return <div className="page"><header><Btn sm kind="ghost" onClick={p.onBack ?? back}>{Assets.has('ui_ic_back') && <Px id="ui_ic_back" scale={0.5} />}返回</Btn><h2>{p.title}</h2><div style={{ minWidth: 56, textAlign: 'right' }}>{p.right}</div></header><div className="body">{p.children}</div></div>;
 }
 /** 底部弹出面板 */
 export function Sheet(p: { title?: string; onClose: () => void; children: ReactNode }) {

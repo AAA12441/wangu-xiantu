@@ -17,6 +17,8 @@ import { playerPower, ageOfPlayer } from '../../engine/player';
 import { dateStr, durStr } from '../../core/time';
 import { hasMarket } from '../../engine/actions';
 import { Px } from '../kit';
+import { MENU_ICON } from '../skin';
+import { Assets } from '../../render/assets';
 
 export function MoreTab() {
   const g = useG(), open = useStore(s => s.open);
@@ -25,7 +27,7 @@ export function MoreTab() {
     ['rankings', '天下榜单', '天骄榜、战力榜、宗门榜……'], ['history', '天下大事', '近闻与史册'], ['codex', '百科', '境界、灵根、体质、法则、图鉴'],
     ['advisor', '修仙助手', '根据现状给出建议'], ['settings', '设置与存档', '速度、音频、画质、导出存档'],
   ];
-  return <>{items.map(([id, n, d, off]) => <button key={id} type="button" className="li" onClick={() => open(id)} style={off ? { opacity: 0.55 } : undefined}><div className="grow"><div className="b">{n}</div><div className="xs dim">{off ? '此地没有坊市' : d}</div></div><span className="gold">›</span></button>)}</>;
+  return <>{items.map(([id, n, d, off]) => <button key={id} type="button" className="li" onClick={() => open(id)} style={off ? { opacity: 0.55 } : undefined}>{MENU_ICON[id] && Assets.has(MENU_ICON[id]) && <Px id={MENU_ICON[id]} scale={0.5} />}<div className="grow"><div className="b">{n}</div><div className="xs dim">{off ? '此地没有坊市' : d}</div></div><span className="gold">›</span></button>)}</>;
 }
 export function RankingsPage() {
   const g = useG(), [board, setBoard] = useState<RankBoard>('power'), [w, setW] = useState(REGION[g.player.loc]?.world ?? 0), open = useStore(s => s.open);

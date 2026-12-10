@@ -8,7 +8,7 @@
   - 规范见 `ART_STYLE_GUIDE.md`：尺寸、调色板、最近邻缩放、整数倍放大。
   - 素材 ID 即文件名（不含扩展名）。代码通过 `src/render/assets.ts` 按 ID 取图，不直接写路径。
 - 导入外部素材：`npm run assets:import -- --source <目录> --license <许可证>`。必须先按 `THIRD_PARTY_ASSETS.md` 核实许可证，无法确认可公开分发的素材不得提交；不得使用第三方图片外链。
-- ChatGPT 生成素材的流程在 `scripts/art-sheets/`：`layout.mjs` 是图集布局的唯一来源，`catalog.mjs` 存放画面描述。`prompts.mjs` 生成 `docs/ART_PROMPTS_CHATGPT.md`，`slice.mjs` 负责裁切导入。新增素材后要在 `catalog.mjs` 补描述，再运行 `npm run art:prompts` 和 `npm run art:selftest`。
+- ChatGPT 生成素材的流程在 `scripts/art-sheets/`：`layout.mjs` 是图集布局的唯一来源，`catalog.mjs` 存放画面描述。`prompts.mjs` 生成 `docs/ART_PROMPTS_CHATGPT.md`，`slice.mjs` 负责裁切导入。新增素材后要在 `catalog.mjs` 补描述，再运行 `npm run art:prompts` 和 `npm run art:selftest`。第 6–8 批（界面 `ui_*`、`frame_g*`、`worldmap_*`、`char_*`）由 `prompts-ui.mjs` 生成中文提示词与 `docs/art-prompts/ref/` 参考图；界面皮肤由 `src/ui/skin.ts` 把 `ui_*` 设为 CSS 变量并给 `<html>` 加 `.skin`，样式在 `style.css` 末尾，缺图时不加 `.skin`，界面退回纯 CSS。
 - 浏览器测试：开发服务器的 HMR 会在文件改动时整页刷新，回到标题画面。做 e2e 请用 `npm run build && npx vite preview --port 5191`，再运行 `npm run e2e`。
 - 不得把任何 API 密钥写入文件或提交。
 - 不要使用其他作品（小说、商业游戏）中的角色、情节或专有名词。

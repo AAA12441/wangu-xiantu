@@ -124,6 +124,47 @@ async function fxFrame(im, r) {
   const out = await resize(cut, 64, 64); for (let i = 3; i < out.d.length; i += 4) if (out.d[i] < 24) out.d[i] = 0; return out;
 }
 
+
+/** 界面框体：九宫格 = 内容包围盒拉伸填满目标尺寸；tile = 取中心一个平铺周期；sprite = 保持比例居中 */
+async function uiCell(im, fg, box, c, warn) {
+  if (c.mode === 'tile') { const r = box, s = Math.min(r.w, r.h) / 2, cut = crop(im, r.x + r.w / 2 - s / 2, r.y + r.h / 2 - s / 2, s, s); for (let i = 3; i < cut.d.length; i += 4) cut.d[i] = 255; return pixelize(await resize(cut, c.target[0], c.target[1], 'cubic'), 24, false); }
+  if (c.mode === 'sprite') return sprite(im, fg, box, c.target, 'center', 'icon', warn);
+  const bb = bboxOf(box); if (!bb) { warn('格子是空的'); return null; }
+  const cut = crop(im, bb.x0, bb.y0, bb.w, bb.h);
+  for (let y = 0; y < bb.h; y++) for (let x = 0; x < bb.w; x++) if (!fg[(bb.y0 + y) * im.w + bb.x0 + x]) cut.d[(y * bb.w + x) * 4 + 3] = 0;
+  const r = Math.abs(Math.log((bb.w / bb.h) / (c.target[0] / c.target[1]))); if (r > 0.35) warn(`宽高比 ${(bb.w / bb.h).toFixed(2)} 与要求的 ${(c.target[0] / c.target[1]).toFixed(2)} 相差较大，拉伸后可能变形`);
+  const out = await pixelize(await resize(cut, c.target[0], c.target[1], 'cubic'), 32);
+  if (c.hollow) { const cx = c.target[0] >> 1, cy = c.target[1] >> 1; if (out.d[(cy * out.w + cx) * 4 + 3]) warn('框体中心不是镂空的（应为背景色）'); }
+  return out;
+}
+/** 人物图层重绘：轮廓锁定为原图（保证图层对齐），标记色按新图明暗重新分级，其余像素取新图颜色 */
+function charRepaint(orig, neo, markers) {
+  const fam = new Map(); for (const [k, list] of Object.entries(markers ?? {})) list.forEach((h, lv) => fam.set(parseInt(h.slice(1), 16), [k, lv]));
+  const out = img(orig.w, orig.h), byFam = {};
+  const lum = (d, i) => (0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]) / 255;
+  for (let p = 0; p < orig.w * orig.h; p++) {
+    const i = p * 4; if (orig.d[i + 3] < 128) continue; const key = (orig.d[i] << 16) | (orig.d[i + 1] << 8) | orig.d[i + 2], f = fam.get(key);
+    out.d[i + 3] = 255;
+    if (f) { (byFam[f[0]] ??= []).push([p, lum(neo.d, i), f[1]]); continue; }
+    const dark = lum(orig.d, i) < 0.1 || neo.d[i + 3] < 128; const src = dark ? orig.d : neo.d; for (let k = 0; k < 3; k++) out.d[i + k] = src[i + k];
+    if (fam.has((out.d[i] << 16) | (out.d[i + 1] << 8) | out.d[i + 2])) out.d[i] ^= 1; // 避免误撞标记色
+  }
+  // 每个标记色族：按新图亮度排序，沿用原图各色阶的像素占比
+  for (const [k, list] of Object.entries(byFam)) {
+    const ramp = markers[k].map(h => parseInt(h.slice(1), 16)), cnt = ramp.map((_, lv) => list.filter(x => x[2] === lv).length);
+    list.sort((a, b) => a[1] - b[1]); let lv = 0, used = 0;
+    for (const [p] of list) { while (lv < ramp.length - 1 && used >= cnt[lv]) { lv++; used = 0; } used++; const v = ramp[lv], i = p * 4; out.d[i] = v >> 16; out.d[i + 1] = (v >> 8) & 255; out.d[i + 2] = v & 255; }
+  }
+  return out;
+}
+async function refCell(im, sh, c) {
+  const r = cellRect(sh.grid, 0), cut = crop(im, r.x, r.y, r.w, r.h); for (let i = 3; i < cut.d.length; i += 4) cut.d[i] = 255;
+  if (sh.sub === 'map') return pixelize(await resize(cut, c.target[0], c.target[1], 'cubic'), 64, false);
+  const orig = await load(sh.ref.replace(/\.png$/, '.orig.png')), neo = await pixelize(await resize(cut, orig.w, orig.h, 'cubic'), 48, false);
+  const meta = JSON.parse(fs.readFileSync(`public/assets/characters/${c.id}.json`, 'utf8'));
+  return charRepaint(orig, neo, meta.markers);
+}
+
 // ───────── 图块边缘过渡（与 tiles.mjs 的规则一致：1 北 2 南 4 西 8 东 + 四角） ─────────
 const EDGE_BASES = { grass: 'grass0', sand: 'sand', snow: 'snow', rock: 'rock', demon: 'demon', cloud: 'cloud', void: 'void', star: 'star0' };
 function edgeTiles(base, seed) {
@@ -150,7 +191,12 @@ export async function sliceSheets({ dir, only, flip = [], out = 'assets-import',
     }
     say(`${code} ${sh.title}（${f}）`);
     const warn = id => msg => report.push(`${code} ${id}：${msg}`);
-    if (sh.kind === 'sprite' || sh.kind === 'decor') {
+    if (sh.kind === 'ref') { outputs[sh.cells[0].id] = await refCell(im, sh, sh.cells[0]); await preview(sh, outputs, path.join(out, '_preview', `${code}.png`)); continue; }
+    if (sh.kind === 'ui') {
+      const fg = foreground(im, 'magenta'), comps = components(fg, im.w, im.h).filter(c => c.n >= 12), boxes = sh.cells.map((_, i) => ({ ...cellRect(sh.grid, i), comps: [] }));
+      for (const c of comps) { const col = Math.min(g.cols - 1, Math.floor(c.cx / (im.w / g.cols))), row = Math.min(g.rows - 1, Math.floor(c.cy / (im.h / g.rows))); const b = boxes[row * g.cols + col]; if (b) b.comps.push(c); }
+      for (let i = 0; i < sh.cells.length; i++) { const r = await uiCell(im, fg, boxes[i], sh.cells[i], warn(sh.cells[i].id)); if (r) outputs[sh.cells[i].id] = r; }
+    } else if (sh.kind === 'sprite' || sh.kind === 'decor') {
       const fg = foreground(im, sh.chroma ?? 'magenta'), comps = components(fg, im.w, im.h).filter(c => c.n >= 12);
       const boxes = sh.cells.map((_, i) => ({ ...cellRect(sh.grid, i), comps: [] }));
       for (const c of comps) { const col = Math.min(g.cols - 1, Math.floor(c.cx / (im.w / g.cols))), row = Math.min(g.rows - 1, Math.floor(c.cy / (im.h / g.rows))); const b = boxes[row * g.cols + col]; if (b) b.comps.push(c); }

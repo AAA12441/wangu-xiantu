@@ -6,7 +6,7 @@ import sharp from 'sharp';
 import { buildLayout, GRIDS, cellRect } from './layout.mjs';
 
 const DOC = 'docs/ART_PROMPTS_CHATGPT.md', TPL = 'docs/art-prompts/templates';
-const sheets = await buildLayout();
+const sheets = (await buildLayout()).filter(s => s.batch <= 5); // 批次 6 起见 prompts-ui.mjs
 
 // ───────── 提示词片段（英文给模型） ─────────
 const PALETTE = 'ink #0b1114 #1a262b #33474e · teal #1f4a4f #4f9a96 #7fe0d0 · gold #4a3a1c #c9a961 #f3dc9a · jade-white #8d9a96 #e9e4d4 · purple #4a3a6a #7d6bb3 #b58cff · red #7a2a22 #b3402f #e0624f · green #2f6a46 #4f9a5a #8fd68a · blue #2c4a7a #4a7ab8 #7fb4ec · brown #6b4a30 #9c6e44 #c9a26b · grey #4a5258 #70787e #a0a8ae · skin #b8876a #e2b999 #f3d9c4';
@@ -211,15 +211,9 @@ npm run dev                                 # 进游戏看效果
 
 **自检**：\`npm run art:selftest\` 用现有素材伪造 27 张"ChatGPT 图集"，加入随机错位，以及洋红、透明、棋盘格三种背景，再裁切回来与原图比较。当前全部通过。
 
-## 7. 不建议用 ChatGPT 生成的素材
+## 7. 第二期：界面、地图、人物分层
 
-| 素材 | 原因 | 做法 |
-|---|---|---|
-| 角色分层行走图 \`char_*\`（25 张，每张 40 帧） | 身体、服饰、发型、武器分层叠加，要求每帧逐像素对齐；AI 无法保证帧间与层间对齐 | 继续由 \`scripts/generate-assets/characters.mjs\` 程序生成；若想换风格，参考 S02/S03 头像调整其色板与造型 |
-| 品阶边框 \`frame_g1..10\` | 是精确的 1–2 像素线框，AI 画反而不准 | 保持程序生成 |
-| 世界地图 \`worldmap_0..7\` | 60 个地点的坐标写在游戏数据里，AI 画的地图对不上位置 | 保持程序生成；地图上的地点标记图标已包含在图标批次里 |
-| 界面面板与按钮 | 由 CSS 绘制，没有图片 | 不需要 |
-| 音乐与音效 | 不属于图片 | 已由 Web Audio 实时合成 |
+本文只覆盖第 1–5 批。界面框体与图标、品阶边框、世界地图、人物分层精灵改用参考图重绘，提示词见 \`docs/ART_PROMPTS_CHATGPT_UI.md\`（第 6–8 批，中文提示词）。音乐与音效不属于图片，已由 Web Audio 实时合成。
 
 ## 8. 返工话术（直接复制）
 

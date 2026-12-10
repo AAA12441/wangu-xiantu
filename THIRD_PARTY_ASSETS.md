@@ -68,4 +68,5 @@ GitHub 项目调研（`raw.githubusercontent.com` 可访问，`api.github.com` �
 - 原始图集放在 `art-in/`，不提交。仓库只提交裁切后的游戏素材。
 - 2026-12-10 已导入第 1–3 批（图集 S01–S14，共 143 个素材 ID）：妖兽与首领、男女半身像、地表图块、地面装饰、场景道具与建筑、战斗/场景背景、全部技能特效。图集由项目所有者用 ChatGPT 生成并提供；逐项来源见 `docs/art-import-log.json`。
 - 同日导入第 4–5 批（S15–S27）：功法类型、宗门徽记、地图图标、应用图标、全部物品与装备图标、天劫与剧情插画。27 张图集全部导入完毕，共 441 个素材 ID。
-- 仍为程序生成的素材：角色分层、品阶边框、世界地图、界面图标，以及 `public/icon*.png`（PWA 图标）。
+- `public/icon*.png`（PWA 图标）已由 `npm run art:pwa` 用 ChatGPT 生成的 `app_icon` 重新缩放生成。
+- 仍为程序生成的素材（第二期提示词 `docs/ART_PROMPTS_CHATGPT_UI.md` 准备替换）：界面框体与图标 `ui_*`（`scripts/generate-assets/ui.mjs`）、角色分层、品阶边框、世界地图。`docs/art-prompts/ref/` 里的参考图由这些程序素材放大而成，同为本项目原创。

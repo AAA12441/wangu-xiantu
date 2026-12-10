@@ -14,12 +14,14 @@ import { REGION } from '../data/regions';
 import { Bar, Btn } from './kit';
 import { durStr } from '../core/time';
 import { SecretView } from './SecretView';
+import { applySkin } from './skin';
+import { Px } from '../render/Px';
 
 const NAV: [Tab, string][] = [['home', '修行'], ['world', '世界'], ['char', '角色'], ['sect', '宗门'], ['more', '更多']];
 export function App() {
   const screen = useStore(s => s.screen), toast = useStore(s => s.toast);
   const [ready, setReady] = useState(false);
-  useEffect(() => { let on = true; void Promise.all([Assets.load(['cover', 'app_icon']), preloadCharacters()]).catch(() => undefined).then(() => { if (on) setReady(true); }); return () => { on = false; }; }, []);
+  useEffect(() => { let on = true; void Promise.all([Assets.load(['cover', 'app_icon']), preloadCharacters(), applySkin()]).catch(() => undefined).then(() => { if (on) setReady(true); }); return () => { on = false; }; }, []);
   return <div className="app">
     {!ready ? <div className="title"><p className="sub" style={{ marginTop: '45vh' }}>载入中……</p></div> : screen === 'title' ? <Title /> : screen === 'create' ? <Create /> : <Game />}
     {toast && <div key={toast.id} className={`toast ${toast.bad ? 'bad' : ''}`}>{toast.text}</div>}
@@ -41,7 +43,7 @@ function Game() {
       {g.secret ? <SecretView /> : <TabView />}
       {ff && <div className="ffbar pn" style={{ margin: 0 }}><div className="row sb mb"><span className="gold b">{ff.label}</span><span className="sm dim">剩余 {durStr(Math.ceil(ff.left))}</span></div><Bar v={ff.total - ff.left} max={ff.total} label=" " color="var(--gold)" /><Btn sm block kind="ghost" className="mt" onClick={stopFF}>中止</Btn></div>}
     </div>
-    {!g.secret && <nav className="nav">{NAV.map(([id, name]) => <button key={id} type="button" className={tab === id && !pages.length ? 'on' : ''} onClick={() => setTab(id)}>{name}{dot(id) && <i className="dot" />}</button>)}</nav>}
+    {!g.secret && <nav className="nav">{NAV.map(([id, name]) => <button key={id} type="button" className={tab === id && !pages.length ? 'on' : ''} onClick={() => setTab(id)}>{Assets.has('ui_nav_' + id) && <Px id={'ui_nav_' + id} scale={0.5} />}{name}{dot(id) && <i className="dot" />}</button>)}</nav>}
     {top && (PageView ? <PageView key={pages.length + top.id} arg={top.arg} /> : null)}
     {prompt && <Prompts key={prompt.pid} p={prompt} />}
   </>;

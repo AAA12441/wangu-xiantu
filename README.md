@@ -94,13 +94,15 @@ npm run assets:validate  # 校验尺寸、透明度、命名、清单一致性
 npm run assets:import -- --source <目录> --license <许可证> [--apply]   # 导入外部素材（见 THIRD_PARTY_ASSETS.md）
 ```
 
-用 ChatGPT 生成像素素材：[docs/ART_PROMPTS_CHATGPT.md](docs/ART_PROMPTS_CHATGPT.md) 有 27 张精灵图集的分批提示词，覆盖全部 489 项图片素材。生成后的处理：
+用 ChatGPT 生成像素素材：[docs/ART_PROMPTS_CHATGPT.md](docs/ART_PROMPTS_CHATGPT.md) 有 27 张精灵图集的分批提示词，覆盖全部 489 项图片素材（已全部导入）。第二期见 [docs/ART_PROMPTS_CHATGPT_UI.md](docs/ART_PROMPTS_CHATGPT_UI.md)：界面框体与图标（九宫格皮肤，缺图时退回 CSS）、品阶边框、世界地图和人物分层行走图，后两者用参考图重绘。生成后的处理：
 
 ```bash
 npm run art:slice -- art-in   # 自动裁切 art-in/ 中的图集到 assets-import/，检查图在 assets-import/_preview/
 npm run art:apply             # 确认无误后覆盖到 public/assets/
 npm run art:selftest          # 裁切流程自检
 npm run art:prompts           # 修改 scripts/art-sheets/ 的布局或描述后，重新生成提示词文档
+npm run art:prompts-ui        # 第二期（界面一新、世界地图、人物分层，S28–S62）的中文提示词与参考图
+npm run art:pwa               # 用新的 app_icon 重新生成 PWA 桌面图标
 ```
 
 ### 目录

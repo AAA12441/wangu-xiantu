@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import { createServer } from 'vite';
 import * as C from './catalog.mjs';
+import { UI_FRAMES, UI_ICONS } from './ui-kit.mjs';
 
 const read = f => JSON.parse(fs.readFileSync(f, 'utf8'));
 export const REG = read('src/assets/registry.gen.json');
@@ -11,7 +12,7 @@ const GROUND = read('public/assets/tilesets/tiles_ground.json'), DECOR = read('p
 /** 从游戏代码读取中文名与属性（Vite SSR 直接加载 TS） */
 async function gameData() {
   const s = await createServer({ root: process.cwd(), logLevel: 'error', server: { middlewareMode: true, hmr: false }, appType: 'custom' });
-  try { const it = await s.ssrLoadModule('/src/data/items.ts'); return { ITEMS: it.ITEMS, EQUIPS: it.EQUIPS, BEASTS: it.BEASTS }; } finally { await s.close(); }
+  try { const it = await s.ssrLoadModule('/src/data/items.ts'), rl = await s.ssrLoadModule('/src/data/realms.ts'); return { ITEMS: it.ITEMS, EQUIPS: it.EQUIPS, BEASTS: it.BEASTS, WORLDS: rl.WORLDS }; } finally { await s.close(); }
 }
 
 /** ChatGPT 只能输出这三种尺寸 */
@@ -22,13 +23,18 @@ export const GRIDS = {
   W16: { canvas: [1536, 1024], cols: 4, rows: 4, note: '横版 1536×1024，4 列 × 4 行，每格 384×256（3:2 横幅插画）' },
   T16: { canvas: [1024, 1536], cols: 4, rows: 4, note: '竖版 1024×1536，4 列 × 4 行，每格 256×384（2:3 竖幅插画）' },
   F96: { canvas: [1024, 1536], cols: 8, rows: 12, note: '竖版 1024×1536，8 列 × 12 行，每格 128×128（每行一个特效的连续帧）' },
+  // 参考图重绘：整张画布只有一幅图，area 为有效区域（与参考图中的位置一一对应）
+  RMAP: { canvas: [1024, 1536], cols: 1, rows: 1, area: { x: 0, y: 102, w: 1024, h: 1331 }, note: '竖版 1024×1536，地图占中间 1024×1331，上下各留约 102 像素黑边' },
+  RCHR: { canvas: [1024, 1024], cols: 1, rows: 1, area: { x: 0, y: 32, w: 1024, h: 960 }, note: '方形 1024×1024，精灵表占中间 1024×960（8 列 × 5 行，每帧 128×192），上下各留 32 像素' },
 };
+/** 参考图目录（prompts-ui.mjs 生成，随仓库提交） */
+export const REF_DIR = 'docs/art-prompts/ref';
 
 const chunk = (a, n) => { const out = []; for (let i = 0; i < a.length; i += n) out.push(a.slice(i, i + n)); return out; };
 const size = id => { const e = REG[id]; if (!e) throw new Error('registry 中没有 ' + id); return [e.w, e.h]; };
 
 export async function buildLayout() {
-  const { ITEMS, EQUIPS, BEASTS } = await gameData();
+  const { ITEMS, EQUIPS, BEASTS, WORLDS } = await gameData();
   const sheets = [];
   const add = s => { sheets.push({ ...s, no: sheets.length + 1, file: `S${String(sheets.length + 1).padStart(2, '0')}_${s.key}` }); };
 
@@ -83,6 +89,16 @@ export async function buildLayout() {
   // ── 批次 5：天劫与剧情插画 ──
   chunk(Object.keys(C.PANEL_DESC), 16).forEach((c, i) => add({ key: 'illust' + (i + 1), batch: 5, title: '天劫与剧情插画', grid: 'T16', kind: 'panel', bg: 'none', cells: c.map(id => ({ id, cn: C.CN[id], desc: C.PANEL_DESC[id] })) }));
 
+  // ── 批次 6：界面一新（框体、界面图标、品阶边框） ──
+  add({ key: 'ui_frames', batch: 6, title: '界面框体（九宫格）', grid: 'L24', kind: 'ui', bg: 'transparent', cells: UI_FRAMES.map(f => ({ id: f.id, cn: f.cn, desc: f.desc, target: f.size, mode: f.mode ?? 'nine', hollow: !!f.hollow })) });
+  add({ key: 'ui_icons', batch: 6, title: '界面图标', grid: 'L24', kind: 'sprite', bg: 'transparent', align: 'center', art: 'icon', cells: UI_ICONS.map(f => ({ id: f.id, cn: f.cn, desc: f.desc, target: f.size })) });
+  add({ key: 'grade_frames', batch: 6, title: '品阶边框', grid: 'S16', kind: 'ui', bg: 'transparent', cells: Array.from({ length: 10 }, (_, i) => ({ id: `frame_g${i + 1}`, cn: `品阶边框·${C.GRADE_CN[i + 1]}`, desc: C.FRAME_DESC[i + 1], target: [36, 36], mode: 'nine', hollow: true })) });
+  // ── 批次 7：世界地图（参考图重绘，地点位置不变） ──
+  for (const w of WORLDS) if (REG['worldmap_' + w.id]) add({ key: 'worldmap_' + w.id, batch: 7, title: `世界地图·${w.name}`, grid: 'RMAP', kind: 'ref', sub: 'map', bg: 'none', cells: [{ id: 'worldmap_' + w.id, cn: w.name, desc: `${w.desc} ${C.MAP_LOOK[w.id] ?? ''}` }] });
+  // ── 批次 8：人物分层精灵（参考图重绘，轮廓与标记色不变） ──
+  for (const id of Object.keys(REG).filter(k => k.startsWith('char_') && k !== 'char_hair_5' /* 光头：几乎是空图层 */).sort((a, b) => C.charOrder(a) - C.charOrder(b))) add({ key: id, batch: 8, title: `人物图层·${C.CHAR_LAYER_CN(id)}`, grid: 'RCHR', kind: 'ref', sub: 'char', bg: 'none', cells: [{ id, cn: C.CHAR_LAYER_CN(id), desc: C.CHAR_LAYER_DESC(id) }] });
+  for (const sh of sheets) if (sh.kind === 'ref') { sh.ref = `${REF_DIR}/${sh.file}.png`; }
+
   // 补全目标尺寸
   for (const s of sheets) for (const c of s.cells) {
     if (c.target) continue;
@@ -96,6 +112,7 @@ export async function buildLayout() {
 /** 某格在画布上的矩形（浮点，左上角起，行优先） */
 export function cellRect(grid, i, canvas) {
   const g = GRIDS[grid], [W, H] = canvas ?? g.canvas, cw = W / g.cols, ch = H / g.rows;
+  if (g.area) { const k = W / g.canvas[0]; return { x: g.area.x * k, y: g.area.y * k, w: g.area.w * k, h: g.area.h * k, col: 0, row: 0 }; }
   const col = i % g.cols, row = Math.floor(i / g.cols);
   return { x: col * cw, y: row * ch, w: cw, h: ch, col, row };
 }

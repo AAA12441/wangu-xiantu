@@ -17,7 +17,9 @@
     "art:prompts": "node scripts/art-sheets/prompts.mjs",
     "art:slice": "node scripts/art-sheets/slice.mjs",
     "art:apply": "node scripts/art-sheets/slice.mjs --apply",
-    "art:selftest": "node scripts/art-sheets/selftest.mjs"
+    "art:selftest": "node scripts/art-sheets/selftest.mjs",
+    "art:prompts-ui": "node scripts/art-sheets/prompts-ui.mjs",
+    "art:pwa": "node scripts/pwa-icons.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",
