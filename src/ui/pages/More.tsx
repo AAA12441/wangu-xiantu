@@ -3,8 +3,8 @@ import { useState } from 'react';
 import { useStore, act, doSave } from '../store';
 import { useG, Btn, Panel, KV, Tabs, Empty, Page, Tag, useConfirm, fmt, gradeName, Slot } from '../kit';
 import { rankings, RANK_BOARD_NAMES, type RankBoard } from '../../engine/world';
-import { advise } from '../../engine/advisor';
-import { doJump } from '../jump';
+import { recommend } from '../../engine/system';
+import { ActionCard, useSysNav, useSys } from '../System';
 import { REALMS, WORLDS, realmName, lvName } from '../../data/realms';
 import { REGION, REGION_TYPE_NAMES } from '../../data/regions';
 import { ROOTS, PHYSIQUES, TALENTS, LAWS, PATHS, TRIBS } from '../../data/traits';
@@ -27,7 +27,7 @@ export function MoreTab() {
   const items: [string, string, string, boolean?][] = [
     ['market', '坊市', '买卖灵物、法器、功法', !hasMarket(g)], ['craft', '技艺', '炼丹 · 炼器 · 刻阵 · 制符'], ['cave', '洞府', '聚灵、灵田、仓库、小世界'],
     ['rankings', '天下榜单', '天骄榜、战力榜、宗门榜……'], ['history', '天下大事', '近闻与史册'], ['exploration', '探索进度', '地区、地点、人物、事件的发现记录'], ['rumors', '传闻录', '听来的消息与线索追踪'], ['codex', '百科', '境界、灵根、体质、法则、图鉴'],
-    ['advisor', '修仙助手', '根据现状给出建议'], ['settings', '设置与存档', '速度、音频、画质、导出存档'],
+    ['advisor', '系统', '行动推荐 TOP 5、问答、成长计划'], ['settings', '设置与存档', '速度、音频、画质、导出存档'],
   ];
   return <>{items.map(([id, n, d, off]) => <button key={id} type="button" className="li" onClick={() => open(id)} style={off ? { opacity: 0.55 } : undefined}>{MENU_ICON[id] && Assets.has(MENU_ICON[id]) && <Px id={MENU_ICON[id]} scale={0.5} />}<div className="grow"><div className="b">{n}</div><div className="xs dim">{off ? '此地没有坊市' : d}</div></div><span className="gold">›</span></button>)}</>;
 }
@@ -43,11 +43,12 @@ export function RankingsPage() {
   </Page>;
 }
 export function AdvisorPage() {
-  const g = useG(), list = advise(g);
-  return <Page title="修仙助手">
-    <Panel><p className="xs dim">助手只依据你当前的状态与已知信息给出规则建议，不会替你做决定。可在设置中关闭首页提示。</p></Panel>
-    <div style={{ padding: '0 8px' }}>{list.map(t => <button key={t.id} type="button" className={`advice ${t.level}`} onClick={() => t.jump && doJump(t.jump, t.jumpArg)}><Tag tone={t.level === 'urgent' ? 'bad' : t.level === 'tip' ? 'gold' : undefined}>{t.level === 'urgent' ? '要紧' : t.level === 'tip' ? '建议' : '提示'}</Tag><span className="grow">{t.text}</span>{t.jump && <i>前往›</i>}</button>)}</div>
+  const g = useG(), list = recommend(g, 5), [node, onGo] = useSysNav();
+  return <Page title="系统 · 行动推荐">
+    <Panel><p className="xs dim">「系统」依据宿主的实际状态与已知信息实时计算 TOP 5 行动，只提供建议，不替宿主做决定。问答、状态分析、成长计划与系统消息请打开右侧的「系统」面板。</p><Btn sm kind="pri" className="mt" onClick={() => useSys.getState().setOpen(true, 'chat')}>打开系统问答</Btn></Panel>
+    <div style={{ padding: '0 8px' }}>{list.map((a, i) => <ActionCard key={a.id} a={a} i={i} onGo={onGo} />)}</div>
     {!list.length && <Empty>一切安好，按自己的道走下去。</Empty>}
+    {node && <div className="systop">{node}</div>}
   </Page>;
 }
 export function CodexPage() {
@@ -75,7 +76,8 @@ export function SettingsPage() {
   return <Page title="设置与存档">
     <Panel title="游戏">
       <KV k="模式" v={CFG.mode[g.player.mode].name} />
-      <Toggle on={s.advisor} label="首页显示修仙助手" onChange={v => set(() => { s.advisor = v; })} />
+      <Toggle on={s.sysOn !== false} label="开启「系统」" onChange={v => set(() => { s.sysOn = v; })} />
+      <Toggle on={s.advisor} label="修行页显示系统推荐" onChange={v => set(() => { s.advisor = v; })} />
       <Toggle on={s.autoBattle} label="默认自动战斗" onChange={v => set(() => { s.autoBattle = v; })} />
       <Toggle on={s.pauseOnNews} label="重大世界事件时暂停" onChange={v => set(() => { s.pauseOnNews = v; })} />
       <div className="row sb mt"><span className="sm">随机事件频率</span><span className="row gap4">{(['低', '标准', '高'] as const).map((n, i) => <Btn key={n} sm kind={(s.eventFreq ?? 1) === i ? 'pri' : 'ghost'} onClick={() => set(() => { s.eventFreq = i as 0 | 1 | 2; })}>{n}</Btn>)}</span></div>

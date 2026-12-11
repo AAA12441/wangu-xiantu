@@ -83,6 +83,8 @@ function rollEvents(g: GameState, dt: number): boolean {
   return false;
 }
 /** 推进时间，遇到需要玩家处理的事项即停。返回实际推进的天数。fast=true 时使用更大步长（闭关/跳过）。 */
+/** 推进时间后的钩子（「系统」主动提醒等独立模块在此注册，避免循环依赖） */
+export const afterAdvance: ((g: GameState) => void)[] = [];
 export function advance(g: GameState, days: number, fast = false): number {
   if (g.over || g.prompts.length) return 0;
   let done = 0; const p = g.player;
@@ -105,6 +107,7 @@ export function advance(g: GameState, days: number, fast = false): number {
     if (g.settings.pauseOnNews && g.world.news.slice(news0).some(n => n.major)) { g.settings.speed = 0; break; }
   }
   g.day = Math.round(g.day * 100) / 100;
+  if (done > 0) for (const h of afterAdvance) h(g);
   return done;
 }
 /** 进行一个耗时若干天的行动（探索、炼丹等）：直接推进，不被随机事件打断的部分由调用方处理 */

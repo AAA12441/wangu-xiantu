@@ -470,6 +470,7 @@ export interface Settings {
   speed: number; music: boolean; sfx: boolean; musicVol: number; sfxVol: number; advisor: boolean; autoBattle: boolean; battleSpeed: number;
   /** 自动暂停于重要世界事件 */ pauseOnNews: boolean; tutorial: boolean;
   /** 随机事件频率 0 低 1 标准 2 高 */ eventFreq?: 0 | 1 | 2;
+  /** 「系统」：开关、主动提醒、提示音、提醒频率 0 少 1 标准 2 多（缺省视为开启/标准） */ sysOn?: boolean; sysNotify?: boolean; sysSound?: boolean; sysFreq?: 0 | 1 | 2;
 }
 export interface GameState {
   /** 存档版本 */ v: number;

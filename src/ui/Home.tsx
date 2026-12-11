@@ -9,9 +9,9 @@ import { realmName, REALMS, WORLDS } from '../data/realms';
 import { shortDate } from '../core/time';
 import { setActivity, explore, gather, restAtInn, arenaFight, bounty, innCost, hasMarket } from '../engine/actions';
 import { cultRate, xpNeedOf, daysToFull, xpFull, breakInfo } from '../engine/cultivate';
-import { advise } from '../engine/advisor';
+import { recommend } from '../engine/system';
 import { ACTIVITY_NAMES, eta } from '../engine/time';
-import { doJump } from './jump';
+import { ActionCard, useSysNav, useSys } from './System';
 import { regionQi } from '../engine/world';
 import { secretsHere, enterSecret } from '../engine/secret';
 import { curSite, siteName, siteSvcs, kindOf, regionMap } from '../engine/sites';
@@ -23,7 +23,7 @@ export function Home() {
   const g = useG(), p = g.player, reg = REGION[p.loc], st = useStore.getState(), rev = useStore(s => s.rev);
   const [retreat, setRetreat] = useState(false), [showLog, setShowLog] = useState(false);
   const full = xpFull(p), need = xpNeedOf(p), rate = cultRate(g).total, bi = full ? breakInfo(g) : null;
-  const tips = g.settings.advisor ? advise(g).slice(0, 2) : [];
+  const tips = g.settings.advisor && g.settings.sysOn !== false ? recommend(g, 2) : [], [sysNode, onGo] = useSysNav();
   const travel = p.activity.kind === 'travel' ? p.activity : null;
   const site = curSite(g), atHub = !site || site.core === 'hub', svcs = site && !atHub ? siteSvcs(g, site) : [];
   const hubId = regionMap(g, p.loc)?.hub;
@@ -102,8 +102,8 @@ export function Home() {
         </div>}
       </section>
     </>}
-    {tips.length > 0 && <section className="pn"><h3><span>修仙助手</span><small><button type="button" className="gold" onClick={() => st.open('advisor')}>全部建议</button></small></h3>
-      {tips.map(t => <button key={t.id} type="button" className={`advice ${t.level}`} onClick={() => t.jump && doJump(t.jump, t.jumpArg)}><span className="grow">{t.text}</span>{t.jump && <i>前往›</i>}</button>)}</section>}
+    {tips.length > 0 && <section className="pn"><h3><span className="sysn">系统 · 推荐</span><small><button type="button" className="gold" onClick={() => useSys.getState().setOpen(true, 'rec')}>TOP 5 ›</button></small></h3>
+      {tips.map((a, i) => <ActionCard key={a.id} a={a} i={i} onGo={onGo} compact />)}{sysNode && <div className="systop">{sysNode}</div>}</section>}
     <section className="pn"><h3><span>见闻</span><small><button type="button" className="gold" onClick={() => setShowLog(true)}>更多</button></small></h3>
       <div className="log">{g.log.slice(-6).reverse().map((l, i) => <p key={i} className={l.kind}><time>{shortDate(l.day)}</time>{l.text}</p>)}</div></section>
     {retreat && <Sheet title="闭关" onClose={() => setRetreat(false)}>

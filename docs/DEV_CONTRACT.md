@@ -72,6 +72,17 @@ planRoute(g, to, mode, weatherMul)          // A* 寻路 + 耗时（时辰）
 - 事件条件新增：`siteTags`、`seasons`、`sky`、`night`、`bloodMoon`、`qiTide`、`fameMin`、`demonicMin`、`roots`；`tier: 'log'` 自动结算写入日志，`'major'` 为重大事件。
 - 新字段一律可缺省（`??=` 补全），旧存档无需迁移版本号。
 
+### 「系统」（v1.0.0-alpha.4）
+```ts
+// src/engine/system/ —— 只读游戏状态、只给建议；唯一写入的是 g.sys（对话、消息、目标、冷却）
+recommend(g, n = 5, goal?): SysAction[]   // rank.ts：候选行动生成 + 评分（新增玩法时在 candidates() 里加一类候选即可）
+answer(g, text) / ask(g, text): Answer    // chat.ts：INTENTS 表 + 回答函数；实体索引来自 kb.ts（自动读取 data/*）
+makePlan(g, goal?) / routeTo(g, realm)    // plan.ts
+checkSystem(g)                            // notify.ts：由 time.ts 的 afterAdvance 钩子每日调用
+```
+- 信息权限：世界分析只取已发现地区、已知地点与人物、公开事件、本地坊市与自己的传闻（`analyze.ts` 的 `knows()`）。
+- 建议的跳转用 `SysNav` 描述，界面（`src/ui/System.tsx`）负责执行；远行、悬赏、闭关等带 `confirm`，必须二次确认。
+
 ## 数据导出约定
 - `src/data/items.ts`：`ITEMS: ItemDef[]` `ITEM: Record<string, ItemDef>` `EQUIPS: EquipDef[]` `EQUIP` `RECIPES: RecipeDef[]` `RECIPE` `BEASTS: BeastDef[]` `BEAST`
 - `src/data/loot.ts`：`rollLoot(r: R, table: string, lv: number, luck: number): { items: Record<string, number>; lingshi: number; equips: { def: string; q: number }[] }`

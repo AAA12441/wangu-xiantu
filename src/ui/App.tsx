@@ -16,6 +16,7 @@ import { durStr } from '../core/time';
 import { SecretView } from './SecretView';
 import { applySkin } from './skin';
 import { Px } from '../render/Px';
+import { SystemDock } from './System';
 
 const NAV: [Tab, string][] = [['home', '修行'], ['world', '世界'], ['char', '角色'], ['sect', '宗门'], ['more', '更多']];
 export function App() {
@@ -46,5 +47,6 @@ function Game() {
     {!g.secret && <nav className="nav">{NAV.map(([id, name]) => <button key={id} type="button" className={tab === id && !pages.length ? 'on' : ''} onClick={() => setTab(id)}>{Assets.has('ui_nav_' + id) && <Px id={'ui_nav_' + id} scale={0.5} />}{name}{dot(id) && <i className="dot" />}</button>)}</nav>}
     {top && (PageView ? <PageView key={pages.length + top.id} arg={top.arg} /> : null)}
     {prompt && <Prompts key={prompt.pid} p={prompt} />}
+    <SystemDock />
   </>;
 }
