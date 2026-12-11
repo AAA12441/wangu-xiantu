@@ -103,7 +103,7 @@ export function Home() {
       </section>
     </>}
     {tips.length > 0 && <section className="pn"><h3><span className="sysn">系统 · 推荐</span><small><button type="button" className="gold" onClick={() => useSys.getState().setOpen(true, 'rec')}>TOP 5 ›</button></small></h3>
-      {tips.map((a, i) => <ActionCard key={a.id} a={a} i={i} onGo={onGo} compact />)}{sysNode && <div className="systop">{sysNode}</div>}</section>}
+      {tips.map((a, i) => <ActionCard key={a.id} a={a} i={i} onGo={onGo} compact />)}{sysNode}</section>}
     <section className="pn"><h3><span>见闻</span><small><button type="button" className="gold" onClick={() => setShowLog(true)}>更多</button></small></h3>
       <div className="log">{g.log.slice(-6).reverse().map((l, i) => <p key={i} className={l.kind}><time>{shortDate(l.day)}</time>{l.text}</p>)}</div></section>
     {retreat && <Sheet title="闭关" onClose={() => setRetreat(false)}>

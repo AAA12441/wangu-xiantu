@@ -48,7 +48,7 @@ export function AdvisorPage() {
     <Panel><p className="xs dim">「系统」依据宿主的实际状态与已知信息实时计算 TOP 5 行动，只提供建议，不替宿主做决定。问答、状态分析、成长计划与系统消息请打开右侧的「系统」面板。</p><Btn sm kind="pri" className="mt" onClick={() => useSys.getState().setOpen(true, 'chat')}>打开系统问答</Btn></Panel>
     <div style={{ padding: '0 8px' }}>{list.map((a, i) => <ActionCard key={a.id} a={a} i={i} onGo={onGo} />)}</div>
     {!list.length && <Empty>一切安好，按自己的道走下去。</Empty>}
-    {node && <div className="systop">{node}</div>}
+    {node}
   </Page>;
 }
 export function CodexPage() {

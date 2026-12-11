@@ -139,7 +139,7 @@ function SetTab() {
     <Btn block kind="ghost" className="mt" onClick={() => confirm('清除与系统的全部对话记录？', () => act(x => { const ss = sysOf(x); ss.chat = []; ss.ctx = {}; }))}>清除聊天记录</Btn>
     <Btn block kind="ghost" className="mt" onClick={() => confirm('清除全部系统消息？', () => act(x => { sysOf(x).msgs = []; }))}>清除系统消息</Btn>
     <p className="xs dim mt">系统只分析宿主自身、已发现的地点与人物、公开的天下大事和打听到的传闻，不会泄露尚未发现的秘密；推测会标注【推测】。发展方向可在「成长计划」中调整。</p>
-    {node && <div className="systop">{node}</div>}
+    {node}
   </div>;
 }
 
@@ -167,6 +167,6 @@ export function SystemDock() {
         {tab === 'plan' && <PlanTab onGo={onGo} />}{tab === 'msg' && <MsgTab onGo={onGo} />}{tab === 'set' && <SetTab />}
       </div>
     </aside></div>}
-    {node && <div className="systop">{node}</div>}
+    {node}
   </>;
 }

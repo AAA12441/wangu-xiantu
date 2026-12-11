@@ -1,5 +1,5 @@
 // 应用外壳：标题 / 建角 / 游戏主界面（顶部状态、中部内容、底部导航、子页面栈、弹窗队列）。
-import { useEffect, useState } from 'react';
+import { Component, useEffect, useState, type ReactNode } from 'react';
 import { useStore, type Tab } from './store';
 import { Title } from './Title';
 import { Create } from './Create';
@@ -24,7 +24,7 @@ export function App() {
   const [ready, setReady] = useState(false);
   useEffect(() => { let on = true; void Promise.all([Assets.load(['cover', 'app_icon']), preloadCharacters(), applySkin()]).catch(() => undefined).then(() => { if (on) setReady(true); }); return () => { on = false; }; }, []);
   return <div className="app">
-    {!ready ? <div className="title"><p className="sub" style={{ marginTop: '45vh' }}>载入中……</p></div> : screen === 'title' ? <Title /> : screen === 'create' ? <Create /> : <Game />}
+    {!ready ? <div className="title"><p className="sub" style={{ marginTop: '45vh' }}>载入中……</p></div> : screen === 'title' ? <Title /> : screen === 'create' ? <Create /> : <Guard><Game /></Guard>}
     {toast && <div key={toast.id} className={`toast ${toast.bad ? 'bad' : ''}`}>{toast.text}</div>}
   </div>;
 }
@@ -49,4 +49,16 @@ function Game() {
     {prompt && <Prompts key={prompt.pid} p={prompt} />}
     <SystemDock />
   </>;
+}
+
+/** 渲染出错时不让整个界面变黑：显示错误并可返回主界面（存档不受影响） */
+class Guard extends Component<{ children: ReactNode }, { err: Error | null }> {
+  state = { err: null as Error | null };
+  static getDerivedStateFromError(err: Error) { return { err }; }
+  componentDidCatch(err: Error) { console.error('[界面错误]', err); }
+  reset = () => { const st = useStore.getState(); st.closeAll(); st.setTab('home'); this.setState({ err: null }); };
+  render() {
+    if (!this.state.err) return this.props.children;
+    return <div className="pn" style={{ margin: 16, marginTop: '30vh' }}><h2 className="gold">界面出了点问题</h2><p className="sm mb">此处显示出错，游戏进度未受影响。可返回修行界面继续。</p><p className="xs dim mb" style={{ wordBreak: 'break-all' }}>{String(this.state.err.message).slice(0, 160)}</p><Btn block kind="pri" onClick={this.reset}>返回修行</Btn></div>;
+  }
 }

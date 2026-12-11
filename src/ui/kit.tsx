@@ -1,5 +1,6 @@
 // 通用界面组件。所有页面共用，保持像素风一致。
 import { useEffect, useState, type ReactNode, type CSSProperties } from 'react';
+import { createPortal } from 'react-dom';
 import type { GameState, Equip, Mods } from '../core/types';
 import { useStore } from './store';
 import { Px } from '../render/Px';
@@ -36,13 +37,16 @@ export function Page(p: { title: string; right?: ReactNode; children: ReactNode;
 export function Sheet(p: { title?: string; onClose: () => void; children: ReactNode }) {
   return <div className="mask bottom" onClick={p.onClose}><div className="dlg" onClick={e => e.stopPropagation()}>{p.title && <h2>{p.title}</h2>}{p.children}</div></div>;
 }
-export function Dialog(p: { title?: string; children: ReactNode; art?: string; onClose?: () => void }) {
-  return <div className="mask" onClick={p.onClose}><div className="dlg" onClick={e => e.stopPropagation()}>{p.art && Assets.has(p.art) && <img className="art px" src={Assets.url(p.art)} alt="" />}{p.title && <h2>{p.title}</h2>}{p.children}</div></div>;
+/** 弹窗。挂到 .app 根上（portal）：若留在可滚动的 .main 里，遮罩只盖住内容顶部一屏，滚动后对话框会跑到视野外，屏幕只剩一片黑。 */
+export function Dialog(p: { title?: string; children: ReactNode; art?: string; onClose?: () => void; top?: boolean }) {
+  const node = <div className={`mask${p.top ? ' top' : ''}`} onClick={p.onClose}><div className="dlg" onClick={e => e.stopPropagation()}>{p.art && Assets.has(p.art) && <img className="art px" src={Assets.url(p.art)} alt="" />}{p.title && <h2>{p.title}</h2>}{p.children}</div></div>;
+  const root = typeof document !== 'undefined' ? document.querySelector('.app') : null;
+  return root ? createPortal(node, root) : node;
 }
 /** 二次确认 */
 export function useConfirm(): [ReactNode, (text: string, yes: () => void, danger?: boolean) => void] {
   const [c, setC] = useState<{ text: string; yes: () => void; danger?: boolean } | null>(null);
-  const node = c ? <Dialog title="确认" onClose={() => setC(null)}><p className="pre mb">{c.text}</p><div className="grid2"><Btn kind="ghost" onClick={() => setC(null)}>取消</Btn><Btn kind={c.danger ? 'danger' : 'pri'} onClick={() => { const f = c.yes; setC(null); f(); }}>确定</Btn></div></Dialog> : null;
+  const node = c ? <Dialog top title="确认" onClose={() => setC(null)}><p className="pre mb">{c.text}</p><div className="grid2"><Btn kind="ghost" onClick={() => setC(null)}>取消</Btn><Btn kind={c.danger ? 'danger' : 'pri'} onClick={() => { const f = c.yes; setC(null); f(); }}>确定</Btn></div></Dialog> : null;
   return [node, (text, yes, danger) => setC({ text, yes, danger })];
 }
 export const gradeName = (grade: number) => GRADE_NAMES[grade] ?? '';
